@@ -1,0 +1,20 @@
+AN-NUR LAUNDRY POS — PAKET PWA ANDROID
+
+ISI PAKET
+- index.html: aplikasi POS yang Anda unggah
+- manifest.webmanifest: identitas aplikasi untuk instalasi
+- sw.js: service worker / app shell
+- icons/: ikon aplikasi
+
+CARA MEMASANG
+1. Unggah SELURUH isi folder ini ke hosting yang mendukung HTTPS.
+2. Pastikan index.html, manifest.webmanifest, sw.js, dan folder icons berada pada satu folder/root yang sama.
+3. Buka alamat HTTPS tersebut di Google Chrome Android.
+4. Pilih menu ⋮ > Instal aplikasi (atau Tambahkan ke layar utama).
+
+PENTING
+- Jangan membuka index.html melalui file:/// di Android; PWA perlu HTTPS (localhost hanya untuk pengembangan).
+- Jangan mengunggah folder ini ke repository publik karena HTML berisi konfigurasi aplikasi.
+- Service worker ini tidak menyimpan request Supabase/API ke cache. Aplikasi tetap memerlukan internet untuk login dan sinkronisasi data.
+- Sebelum mengganti versi aplikasi, simpan backup dan lakukan uji login/transaksi.
+- Paket ini belum dipasang ke hosting dan belum diuji pada perangkat Android. Setelah dihosting, lakukan uji login, transaksi, cetak, dan sinkronisasi.
