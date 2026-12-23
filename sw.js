@@ -1,4 +1,4 @@
-const CACHE_NAME = "an-nur-laundry-shell-v1";
+const CACHE_NAME = "an-nur-laundry-shell-v7-google-drive-archive-active";
 const APP_SHELL = [
   "./",
   "./index.html",

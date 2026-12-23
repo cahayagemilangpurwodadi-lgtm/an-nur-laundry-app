@@ -13,6 +13,22 @@ h1{font-size:20px;margin:0}header small{opacity:.8}.wrap{max-width:1100px;margin
 label{display:block;font-weight:650;font-size:13px;margin:10px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8d0;border-radius:9px;font:inherit;background:white}
 button{border:0;border-radius:9px;padding:11px 15px;background:var(--green);color:white;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
 button.secondary{background:#e9f1ec;color:#194b37}button.danger{background:#a33b3b}button:disabled{opacity:.5;cursor:not-allowed}
+.password-field{position:relative;width:100%}
+.password-field input{padding-right:112px}
+.password-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);margin:0;padding:7px 10px;font-size:12px;line-height:1.2;min-width:94px}
+.password-toggle:focus-visible{outline:3px solid #78b89a;outline-offset:2px}
+.remember-login{display:flex;align-items:flex-start;gap:9px;margin:12px 0 8px;cursor:pointer;font-weight:400}
+.remember-login input{width:17px;height:17px;flex:0 0 17px;margin:2px 0 0;accent-color:var(--green)}
+.remember-login span{display:flex;flex-direction:column;gap:2px}
+.remember-login strong{font-size:13px;color:var(--dark)}
+.remember-login small{font-size:11px;line-height:1.4;color:var(--muted)}
+.quick-login{margin:12px 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f7faf8}
+.quick-login-title{font-size:13px;font-weight:800;color:var(--dark);margin-bottom:8px}
+.quick-login-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quick-login-buttons button{width:100%;margin:0;min-height:42px}
+.quick-login-note{display:block;margin-top:8px;font-size:11px;line-height:1.45;color:var(--muted)}
+@media(max-width:380px){.quick-login-buttons{grid-template-columns:1fr}}
+
 nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tab.active{background:var(--dark);color:white}
 .muted{color:var(--muted);font-size:13px}.stat{font-size:25px;font-weight:800;color:var(--green)}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:10px 7px;vertical-align:top}th{color:var(--muted)}
@@ -107,6 +123,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;b
 @media(max-width:480px){.receipt-modern{margin:8px!important;padding:14px!important;border-radius:8px!important}.receipt-modern .brand-name{font-size:20px}}
 
 button.receipt-open-btn{position:relative!important;z-index:30!important;pointer-events:auto!important;cursor:pointer!important;touch-action:manipulation}
+/* Owner transaction multi-select */
+.history-tx-select{width:auto!important;min-width:18px;height:18px;margin:2px;accent-color:var(--green);vertical-align:middle}
+#historyBulkActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;background:#f4f7f5;border:1px solid var(--line);border-radius:10px}
+#historyBulkActions label{display:flex;align-items:center;gap:8px;margin:0;font-weight:700}
+#historyBulkActions button{margin:0}
+#selectedHistoryCount{font-weight:700}
+
 
 /* FIX: header global aplikasi tidak boleh mewarnai header struk */
 .receipt-modern>header.receipt-brand{
@@ -135,9 +158,31 @@ button.receipt-open-btn{position:relative!important;z-index:30!important;pointer
 <div id="msg"></div>
 <section id="login" class="card" style="max-width:440px;margin:35px auto">
 <h2>Masuk aplikasi</h2><p class="muted">Gunakan akun Pemilik atau Kasir yang sudah dibuat di Supabase.</p>
-<label>Email</label><input id="email" type="email" autocomplete="username" placeholder="nama@email.com">
-<label>Password</label><input id="password" type="password" autocomplete="current-password">
-<button id="loginBtn">Login</button>
+<form id="loginForm" autocomplete="on">
+<label for="email">Email</label><input id="email" name="username" type="email" autocomplete="username" placeholder="nama@email.com">
+<label for="password">Password</label>
+<div class="password-field">
+  <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password">
+  <button id="togglePassword" class="secondary password-toggle" type="button" aria-controls="password" aria-label="Tampilkan sandi" aria-pressed="false">Tampilkan</button>
+</div>
+<label class="remember-login" for="rememberLogin">
+  <input id="rememberLogin" type="checkbox">
+  <span><strong>Ingat saya di perangkat ini</strong><small>Email akan diingat dan tersedia pada tombol Login cepat Owner/Kasir.</small></span>
+</label>
+<label class="remember-login" for="rememberPassword">
+  <input id="rememberPassword" type="checkbox">
+  <span><strong>Izinkan simpan sandi di perangkat ini</strong><small>Dengan pilihan ini aktif, Chrome/Google Password Manager dapat menawarkan menyimpan sandi setelah login berhasil. Sandi disimpan oleh pengelola sandi perangkat, bukan oleh aplikasi.</small></span>
+</label>
+<div id="quickLogin" class="quick-login hidden">
+  <div class="quick-login-title">Login cepat</div>
+  <div class="quick-login-buttons">
+    <button id="quickOwnerLogin" class="secondary" type="button">Masuk sebagai Owner</button>
+    <button id="quickCashierLogin" class="secondary" type="button">Masuk sebagai Kasir</button>
+  </div>
+  <small class="quick-login-note">Pilih Owner atau Kasir untuk mengisi email. Ketuk kolom sandi dan pilih sandi akun yang tersimpan di Google Password Manager; konfirmasi sidik jari/PIN perangkat bila diminta.</small>
+</div>
+<button id="loginBtn" type="submit">Login</button>
+</form>
 <p class="muted">Jika belum bisa masuk, pastikan akun sudah dikonfirmasi di Supabase Authentication.</p>
 </section>
 <main id="app" class="hidden">
@@ -216,12 +261,18 @@ button.receipt-open-btn{position:relative!important;z-index:30!important;pointer
 <p class="muted" id="printSavedHint">Simpan transaksi terlebih dahulu, lalu tekan Cetak struk jika ingin mencetak.</p>
 </div><div id="receiptArea"></div>
 </section>
-<section id="riwayat" class="view hidden"><h2>Riwayat transaksi</h2><div class="card"><div class="grid"><input id="searchTx" placeholder="Cari nomor struk / pelanggan / HP"><select id="filterStatus"><option value="">Semua status</option><option value="diterima">Menunggu / Diterima</option><option value="dicuci">Sedang dicuci</option><option value="pengeringan">Pengeringan</option><option value="disetrika">Penyetrikaan</option><option value="siap_diambil">Siap diambil</option><option value="sudah_diambil">Sudah diambil</option><option value="selesai">Selesai (status lama)</option><option value="batal">Dibatalkan</option></select></div><div id="history" style="overflow:auto;margin-top:12px"></div></div></section>
+<section id="riwayat" class="view hidden"><h2>Riwayat transaksi</h2><div class="card"><div class="grid"><input id="searchTx" placeholder="Cari nomor struk / pelanggan / HP"><select id="filterStatus"><option value="">Semua status</option><option value="diterima">Menunggu / Diterima</option><option value="dicuci">Sedang dicuci</option><option value="pengeringan">Pengeringan</option><option value="disetrika">Penyetrikaan</option><option value="siap_diambil">Siap diambil</option><option value="sudah_diambil">Sudah diambil</option><option value="selesai">Selesai (status lama)</option><option value="batal">Dibatalkan</option></select></div><div id="historyBulkActions" class="owner-only hidden"><label><input id="selectAllHistoryTx" class="history-tx-select" type="checkbox" style="width:auto">Pilih semua transaksi yang tampil</label><span id="selectedHistoryCount" class="muted">0 transaksi dipilih</span><button id="bulkDeleteHistoryTx" class="danger" type="button" disabled>Hapus yang dipilih</button><button id="clearHistorySelection" class="secondary" type="button">Batalkan pilihan</button></div><div id="history" style="overflow:auto;margin-top:12px"></div></div></section>
 <section id="pelanggan" class="view hidden">
 <h2>Database Pelanggan</h2>
 <div class="card">
 <p class="muted">Daftar pelanggan dihimpun dari transaksi yang sudah tersimpan. Data tidak dibuat ulang dan tidak mengubah transaksi lama.</p>
 <div class="grid"><div><label>Cari pelanggan</label><input id="searchCustomer" placeholder="Nama atau nomor WhatsApp"></div></div>
+<div id="customerBulkActions" class="owner-only hidden" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0">
+<label style="display:flex;align-items:center;gap:7px;margin:0"><input id="selectAllCustomerProfiles" type="checkbox" style="width:auto">Pilih semua pelanggan yang tampil</label>
+<span id="selectedCustomerCount" class="muted">0 pelanggan dipilih</span>
+<button id="bulkDeleteCustomerProfiles" class="danger" type="button" disabled>Hapus yang dipilih</button>
+<button id="clearCustomerSelection" class="secondary" type="button">Batalkan pilihan</button>
+</div>
 <div id="customerSummary" class="muted" style="margin:10px 0"></div>
 <div id="customerDirectory" style="overflow:auto"></div>
 <div id="customerProfileDetail" class="card hidden" style="margin-top:16px"></div>
@@ -390,8 +441,12 @@ button.receipt-open-btn{position:relative!important;z-index:30!important;pointer
 <script>
 const SUPABASE_URL = "https://lfgdwnarwqbibbigrwgk.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ol0HvUHrnmEFSGYHLRppXw_zXnP5cj5";
+// URL deployment Apps Script akan diisi setelah Web App dibuat.
+const GOOGLE_DRIVE_ARCHIVE_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxXH-g-EMp5sd_38X5n7BALw_CSnpht7GiRnc_XKSTDrdiFAhKHo-wXg7LBuaazGJ-UKg/exec";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 let currentUser=null, profile=null, rates=[], transactions=[], editingRateId=null, reportRows=[], expenses=[], paymentEntries=[], customerProfiles=[], selectedCustomerId=null, transactionItems=[];
+let selectedHistoryTransactionIds=new Set(), visibleHistoryTransactionIds=[];
+let selectedCustomerProfileIds=new Set(), visibleCustomerProfileIds=[];
 let cashRows=[],stockRows=[],assetRows=[],maintenanceRows=[],financeChart=null,closingRows=[];
 const DEFAULT_STAFF_MENUS={dashboard:true,transaksi:true,riwayat:true,tutupkas:true};
 let staffMenuSettings={...DEFAULT_STAFF_MENUS};
@@ -401,9 +456,59 @@ function message(t,ok=false){$('msg').style.display='block';$('msg').className=o
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function tab(name){document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));$(name).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab(b.dataset.tab);if(b.dataset.tab==='pelanggan')renderCustomers()});
-$('loginBtn').onclick=login;$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
-async function login(){try{const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;await start(data.user)}catch(e){message('Login gagal: '+e.message)}}
+const REMEMBER_EMAIL_KEY='anNurLaundryRememberEmail';
+const ROLE_EMAIL_KEYS={pemilik:'anNurLaundryRememberEmailOwner',kasir:'anNurLaundryRememberEmailKasir'};
+function setupQuickLogin(){
+  let hasSavedAccount=false;
+  const choices=[
+    {role:'pemilik',button:$('quickOwnerLogin'),label:'Owner'},
+    {role:'kasir',button:$('quickCashierLogin'),label:'Kasir'}
+  ];
+  for(const choice of choices){
+    try{
+      const savedEmail=localStorage.getItem(ROLE_EMAIL_KEYS[choice.role]);
+      if(savedEmail){
+        hasSavedAccount=true;
+        choice.button.classList.remove('hidden');
+        choice.button.onclick=()=>{
+          $('email').value=savedEmail;
+          $('email').dispatchEvent(new Event('input',{bubbles:true}));
+          $('email').dispatchEvent(new Event('change',{bubbles:true}));
+          $('rememberLogin').checked=true;
+          $('password').value='';
+          applyPasswordManagerPreference();
+          $('password').focus({preventScroll:true});
+          message('Akun '+choice.label+' dipilih. Ketuk kolom sandi lalu pilih sandi tersimpan dari Chrome/Google Password Manager bila tersedia. Jika belum tersimpan, masukkan sandi dan simpan saat browser menawarkannya.',true);
+        };
+      }else{choice.button.classList.add('hidden')}
+    }catch(e){choice.button.classList.add('hidden')}
+  }
+  $('quickLogin').classList.toggle('hidden',!hasSavedAccount);
+}
+try{const rememberedEmail=localStorage.getItem(REMEMBER_EMAIL_KEY);if(rememberedEmail){$('email').value=rememberedEmail;$('rememberLogin').checked=true;}}catch(e){console.warn('Penyimpanan email tidak tersedia di perangkat ini.',e)}
+setupQuickLogin();
+$('rememberLogin').addEventListener('change',()=>{try{if(!$('rememberLogin').checked){localStorage.removeItem(REMEMBER_EMAIL_KEY);localStorage.removeItem(ROLE_EMAIL_KEYS.pemilik);localStorage.removeItem(ROLE_EMAIL_KEYS.kasir);setupQuickLogin()}else if($('email').value.trim()){localStorage.setItem(REMEMBER_EMAIL_KEY,$('email').value.trim())}}catch(e){message('Browser tidak mengizinkan penyimpanan email di perangkat ini.')}});
+$('email').addEventListener('input',()=>{if($('rememberLogin').checked){try{localStorage.setItem(REMEMBER_EMAIL_KEY,$('email').value.trim())}catch(e){}}});
+$('togglePassword').onclick=()=>{const input=$('password');const button=$('togglePassword');const show=input.type==='password';input.type=show?'text':'password';button.textContent=show?'Sembunyikan':'Tampilkan';button.setAttribute('aria-label',show?'Sembunyikan sandi':'Tampilkan sandi');button.setAttribute('aria-pressed',String(show));};
+$('loginForm').addEventListener('submit',event=>{event.preventDefault();login()});
+$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
+const REMEMBER_PASSWORD_MANAGER_KEY='anNurLaundryAllowPasswordManager';
+function applyPasswordManagerPreference(){
+  const enabled=$('rememberPassword').checked;
+  $('loginForm').setAttribute('autocomplete',enabled?'on':'off');
+  $('email').setAttribute('autocomplete',enabled?'username':'off');
+  $('password').setAttribute('autocomplete',enabled?'current-password':'off');
+}
+try{const savedPasswordPref=localStorage.getItem(REMEMBER_PASSWORD_MANAGER_KEY);$('rememberPassword').checked=savedPasswordPref===null?true:savedPasswordPref==='true';if(savedPasswordPref===null)localStorage.setItem(REMEMBER_PASSWORD_MANAGER_KEY,'true')}catch(e){$('rememberPassword').checked=true}
+applyPasswordManagerPreference();
+$('rememberPassword').addEventListener('change',()=>{
+  try{localStorage.setItem(REMEMBER_PASSWORD_MANAGER_KEY,$('rememberPassword').checked?'true':'false')}catch(e){}
+  applyPasswordManagerPreference();
+  if($('rememberPassword').checked)message('Sandi tidak disimpan oleh aplikasi. Setelah login berhasil, browser mungkin menawarkan untuk menyimpannya.',true);
+});
+async function login(){try{const email=$('email').value.trim();const password=$('password').value;const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;try{if($('rememberLogin').checked){localStorage.setItem(REMEMBER_EMAIL_KEY,email)}else{localStorage.removeItem(REMEMBER_EMAIL_KEY)}}catch(e){}await start(data.user)}catch(e){message('Login gagal: '+e.message)}}
 async function start(user){currentUser=user;const {data:p,error}=await db.from('profiles').select('*').eq('id',user.id).single();if(error||!p||!p.active){await db.auth.signOut();message('Profil belum aktif atau belum terhubung. Hubungi pemilik.');return}profile=p;
+  try{if($('rememberLogin').checked && user.email && ROLE_EMAIL_KEYS[p.role]){localStorage.setItem(ROLE_EMAIL_KEYS[p.role],user.email);setupQuickLogin()}}catch(e){}
 $('login').classList.add('hidden');$('app').classList.remove('hidden');$('userbox').textContent=p.full_name+' · '+p.role;
 document.querySelectorAll('.owner-only').forEach(x=>x.classList.toggle('hidden',p.role!=='pemilik'));
 $('profileInfo').textContent=p.full_name+' ('+p.role+') · '+user.email;
@@ -742,7 +847,18 @@ async function saveTransaction(){try{
  $('printSavedHint').textContent='Transaksi lunas tersimpan. Tekan Cetak struk jika ingin mencetak bukti transaksi.';
  $('custName').value='';$('custPhone').value='';$('customerMatch').value='';selectedCustomerId=null;
  $('payCash').value='0';$('payTransfer').value='0';$('payQris').value='0';$('notes').value='';$('bagCount').value='1';laundryCart=[];renderLaundryCart();calc();
- await refresh();message('Transaksi '+receipt+' berhasil disimpan. Struk belum dicetak.',true);
+ await refresh();
+ if(GOOGLE_DRIVE_ARCHIVE_WEB_APP_URL && GOOGLE_DRIVE_ARCHIVE_WEB_APP_URL.indexOf('URL_WEB_APP_GOOGLE_APPS_SCRIPT_NANTI_DIISI')<0){
+  message('Transaksi '+receipt+' berhasil disimpan. Sedang mengarsipkan struk ke Google Drive...',true);
+  try{
+   const archived=await archiveReceiptPdfToDrive(t.id);
+   message('Transaksi '+receipt+' berhasil disimpan. '+(archived.message||'Struk otomatis tersimpan di Google Drive.'),true);
+  }catch(archiveError){
+   message('Transaksi '+receipt+' tetap tersimpan di database, tetapi arsip Drive gagal: '+archiveError.message);
+  }
+ }else{
+  message('Transaksi '+receipt+' berhasil disimpan. Arsip otomatis Drive belum diaktifkan.',true);
+ }
 }catch(e){message('Gagal menyimpan transaksi: '+e.message)}}
 
 function itemsForTransaction(transactionId){
@@ -852,7 +968,7 @@ function pdfSafeName(value){
 
 
 
-window.downloadLaundryReceiptPdf=(transactionId)=>{
+window.downloadLaundryReceiptPdf=(transactionId,options={})=>{
  const t=getLaundryPdfTransaction(transactionId),JsPDF=getLaundryPdfLib();
  if(!t||!JsPDF){message('Data transaksi atau pustaka PDF belum tersedia.');return;}
  const items=itemsForTransaction(t.id)||[];
@@ -936,8 +1052,53 @@ window.downloadLaundryReceiptPdf=(transactionId)=>{
  y+=2;rule(true);y+=1;center('TERIMA KASIH TELAH MEMERCAYAKAN LAUNDRY ANDA',5.8,true,green);y+=3;
  center('Barang bersih, rapi, dan terawat.',5.3,false,muted);y+=3;
  center('Simpan struk ini sebagai bukti transaksi.',5.3,false,muted);
+ const pdfBlob=doc.output('blob');
+ if(options&&options.returnBlob===true)return pdfBlob;
  doc.save('Struk_'+pdfSafeName(t.receipt_no)+'.pdf');
+ return true;
 };
+
+// Arsip otomatis struk PDF ke Google Drive melalui Apps Script.
+async function archiveReceiptPdfToDrive(transactionId){
+ const endpoint=String(GOOGLE_DRIVE_ARCHIVE_WEB_APP_URL||'').trim();
+ if(!endpoint || endpoint.indexOf('URL_WEB_APP_GOOGLE_APPS_SCRIPT_NANTI_DIISI')>=0) return {ok:false,skipped:true,message:'URL Google Apps Script belum dipasang.'};
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(?:\?.*)?$/.test(endpoint)) throw new Error('URL Google Apps Script belum benar. Gunakan URL deployment yang berakhiran /exec.');
+ const tx=getLaundryPdfTransaction(transactionId);
+ if(!tx)throw new Error('Data transaksi untuk arsip struk tidak ditemukan.');
+ const pdfBlob=window.downloadLaundryReceiptPdf(transactionId,{returnBlob:true});
+ if(!(pdfBlob instanceof Blob))throw new Error('PDF struk tidak berhasil dibuat.');
+ const sessionResult=await db.auth.getSession();
+ const accessToken=sessionResult?.data?.session?.access_token;
+ if(!accessToken)throw new Error('Sesi login tidak ditemukan. Silakan login kembali.');
+ const base64=await new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onerror=()=>reject(new Error('Gagal membaca file PDF.'));
+  reader.onload=()=>{const value=String(reader.result||'');const comma=value.indexOf(',');resolve(comma>=0?value.slice(comma+1):value);};
+  reader.readAsDataURL(pdfBlob);
+ });
+ const nonce='anur-'+Date.now()+'-'+Math.random().toString(36).slice(2,12);
+ const frameName='anNurDriveArchive_'+nonce.replace(/[^a-z0-9_]/gi,'');
+ const frame=document.createElement('iframe');frame.name=frameName;frame.style.display='none';frame.setAttribute('aria-hidden','true');
+ const form=document.createElement('form');form.method='POST';form.action=endpoint;form.target=frameName;form.style.display='none';
+ const input=document.createElement('input');input.type='hidden';input.name='payload';
+ input.value=JSON.stringify({action:'archiveReceipt',nonce:nonce,receiptNo:tx.receipt_no,accessToken:accessToken,pdfBase64:base64});
+ form.appendChild(input);
+ document.body.appendChild(frame);document.body.appendChild(form);
+ return await new Promise((resolve,reject)=>{
+  let done=false;
+  const cleanup=()=>{window.removeEventListener('message',onMessage);clearTimeout(timer);form.remove();frame.remove();};
+  const finish=(fn,value)=>{if(done)return;done=true;cleanup();fn(value);};
+  const onMessage=(event)=>{
+   if(event.source!==frame.contentWindow)return;
+   const data=event.data;
+   if(!data||data.source!=='AN_NUR_DRIVE_ARCHIVE'||data.nonce!==nonce)return;
+   if(data.ok)finish(resolve,data);else finish(reject,new Error(data.message||'Google Drive menolak arsip struk.'));
+  };
+  const timer=setTimeout(()=>finish(reject,new Error('Waktu tunggu Google Drive habis. Transaksi tetap tersimpan di database; arsip struk perlu diperiksa.')),45000);
+  window.addEventListener('message',onMessage);
+  try{form.submit();}catch(err){finish(reject,err);}
+ });
+}
 
 window.downloadLaundryLabelsPdf=(transactionId)=>{
  const t=getLaundryPdfTransaction(transactionId),JsPDF=getLaundryPdfLib();if(!t||!JsPDF)return;
@@ -1164,7 +1325,11 @@ function paymentBreakdown(t){
 }
 const laundryStatuses=[['diterima','Menunggu / Diterima'],['dicuci','Sedang dicuci'],['pengeringan','Pengeringan'],['disetrika','Penyetrikaan'],['siap_diambil','Siap diambil'],['sudah_diambil','Sudah diambil'],['selesai','Selesai (status lama)'],['batal','Dibatalkan']];
 function statusLabel(status){return (laundryStatuses.find(x=>x[0]===status)||[status,status])[1]}
-function tableHtml(rows,actions){if(!rows.length)return'<p class="muted">Belum ada transaksi.</p>';return `<table><thead><tr><th>No. struk</th><th>Pelanggan</th><th>Berat</th><th>Total</th><th>Pembayaran (metode)</th><th>Sisa</th><th>Status laundry</th>${actions?'<th>Aksi</th>':''}</tr></thead><tbody>${rows.map(t=>`<tr><td>${esc(t.receipt_no)}</td><td>${esc(t.customer_name_snapshot)}<br><small>${esc(t.phone_snapshot||'')}</small></td><td>${t.weight_kg} kg</td><td>${rupiah(t.subtotal)}</td><td>${paymentBreakdown(t)}</td><td>${rupiah(t.balance)}</td><td><strong>${esc(statusLabel(t.status))}</strong>${actions?`<br><select aria-label="Ubah status laundry" onchange="setStatus('${t.id}',this.value)"><option value="">Perbarui tahapan</option>${laundryStatuses.filter(x=>x[0]!=='selesai').map(([v,l])=>`<option value="${v}" ${t.status===v?'selected':''}>${l}</option>`).join('')}</select>`:''}</td>${actions?`<td><button class="secondary receipt-open-btn" type="button" data-reprint-id="${t.id}">Struk</button>${t.phone_snapshot?`<button class="secondary" onclick="sendLaundryWhatsApp('${t.id}')">WhatsApp</button>`:''}${profile.role==='pemilik'?`<button class="danger" onclick="deleteTransaction('${t.id}')">Hapus</button>`:''}</td>`:''}</tr>`).join('')}</tbody></table>`}
+function tableHtml(rows,actions){
+ if(!rows.length)return'<p class="muted">Belum ada transaksi.</p>';
+ const ownerSelect=!!(actions&&profile?.role==='pemilik');
+ return `<table><thead><tr>${ownerSelect?'<th style="width:42px">Pilih</th>':''}<th>No. struk</th><th>Pelanggan</th><th>Berat</th><th>Total</th><th>Pembayaran (metode)</th><th>Sisa</th><th>Status laundry</th>${actions?'<th>Aksi</th>':''}</tr></thead><tbody>${rows.map(t=>`<tr>${ownerSelect?`<td><input class="history-tx-select history-tx-row-check" type="checkbox" data-tx-id="${esc(String(t.id))}" aria-label="Pilih transaksi ${esc(t.receipt_no)}" ${selectedHistoryTransactionIds.has(String(t.id))?'checked':''} onchange="toggleHistoryTransaction('${esc(String(t.id))}',this.checked)"></td>`:''}<td>${esc(t.receipt_no)}</td><td>${esc(t.customer_name_snapshot)}<br><small>${esc(t.phone_snapshot||'')}</small></td><td>${t.weight_kg} kg</td><td>${rupiah(t.subtotal)}</td><td>${paymentBreakdown(t)}</td><td>${rupiah(t.balance)}</td><td><strong>${esc(statusLabel(t.status))}</strong>${actions?`<br><select aria-label="Ubah status laundry" onchange="setStatus('${t.id}',this.value)"><option value="">Perbarui tahapan</option>${laundryStatuses.filter(x=>x[0]!=='selesai').map(([v,l])=>`<option value="${v}" ${t.status===v?'selected':''}>${l}</option>`).join('')}</select>`:''}</td>${actions?`<td><button class="secondary receipt-open-btn" type="button" data-reprint-id="${t.id}">Struk</button>${t.phone_snapshot?`<button class="secondary" onclick="sendLaundryWhatsApp('${t.id}')">WhatsApp</button>`:''}${profile.role==='pemilik'?`<button class="danger" onclick="deleteTransaction('${t.id}')">Hapus</button>`:''}</td>`:''}</tr>`).join('')}</tbody></table>`
+}
 
 function normalizeCustomerPhone(v){return String(v||'').replace(/\D/g,'')}
 async function loadCustomerProfiles(){
@@ -1200,12 +1365,40 @@ function customerDirectoryRows(){
   return {id:c.id,name:c.name||'Pelanggan',phone:c.phone||'',notes:c.notes||'',transactions:linked,total,paid,balance,last};
  }).sort((a,b)=>new Date(b.last||0)-new Date(a.last||0));
 }
+function syncCustomerSelectionUi(){
+ const count=selectedCustomerProfileIds.size;
+ const countLabel=$('selectedCustomerCount');if(countLabel)countLabel.textContent=count+' pelanggan dipilih';
+ const deleteButton=$('bulkDeleteCustomerProfiles');if(deleteButton)deleteButton.disabled=count===0;
+ const selectAll=$('selectAllCustomerProfiles');
+ if(selectAll){
+  const selectedVisible=visibleCustomerProfileIds.filter(id=>selectedCustomerProfileIds.has(id)).length;
+  selectAll.checked=visibleCustomerProfileIds.length>0&&selectedVisible===visibleCustomerProfileIds.length;
+  selectAll.indeterminate=selectedVisible>0&&selectedVisible<visibleCustomerProfileIds.length;
+ }
+}
+window.toggleCustomerProfile=(id,checked)=>{
+ if(profile?.role!=='pemilik')return;
+ if(checked)selectedCustomerProfileIds.add(String(id));else selectedCustomerProfileIds.delete(String(id));
+ syncCustomerSelectionUi();
+};
+window.selectVisibleCustomerProfiles=checked=>{
+ if(profile?.role!=='pemilik')return;
+ visibleCustomerProfileIds.forEach(id=>checked?selectedCustomerProfileIds.add(id):selectedCustomerProfileIds.delete(id));
+ document.querySelectorAll('.customer-profile-row-check').forEach(el=>{el.checked=!!checked});
+ syncCustomerSelectionUi();
+};
+function clearCustomerSelection(){selectedCustomerProfileIds.clear();renderCustomers()}
 function renderCustomers(){
  const q=String($('searchCustomer')?.value||'').toLowerCase().trim();
  const all=customerDirectoryRows(),rows=all.filter(c=>(c.name+' '+c.phone).toLowerCase().includes(q));
- $('customerSummary').textContent=`${all.length} profil pelanggan · menampilkan ${rows.length} · setiap profil memiliki riwayat berdasarkan customer_id`;
- $('customerDirectory').innerHTML=rows.length?`<table><thead><tr><th>Nama pelanggan</th><th>WhatsApp</th><th>Jumlah transaksi</th><th>Total tagihan</th><th>Total dibayar</th><th>Sisa tagihan</th><th>Terakhir transaksi</th><th></th></tr></thead><tbody>${rows.map(c=>`<tr><td><strong>${esc(c.name)}</strong></td><td>${esc(c.phone||'-')}</td><td>${c.transactions.length}</td><td>${rupiah(c.total)}</td><td>${rupiah(c.paid)}</td><td>${rupiah(c.balance)}</td><td>${c.last?new Date(c.last).toLocaleDateString('id-ID'):'-'}</td><td><button class="secondary" onclick="viewCustomerProfile('${c.id}')">Buka profil</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted">Belum ada profil pelanggan yang cocok.</p>';
-}
+ const ownerSelect=profile?.role==='pemilik';
+ const validIds=new Set((customerProfiles||[]).map(c=>String(c.id)));
+ selectedCustomerProfileIds=new Set([...selectedCustomerProfileIds].filter(id=>validIds.has(id)));
+ visibleCustomerProfileIds=rows.map(c=>String(c.id));
+ $('customerSummary').textContent=`${all.length} profil pelanggan · menampilkan ${rows.length} · menghapus profil tidak menghapus transaksi lama`;
+ $('customerDirectory').innerHTML=rows.length?`<table><thead><tr>${ownerSelect?'<th style="width:42px">Pilih</th>':''}<th>Nama pelanggan</th><th>WhatsApp</th><th>Jumlah transaksi</th><th>Total tagihan</th><th>Total dibayar</th><th>Sisa tagihan</th><th>Terakhir transaksi</th><th></th></tr></thead><tbody>${rows.map(c=>`<tr>${ownerSelect?`<td><input class="customer-profile-row-check" type="checkbox" style="width:auto" data-customer-id="${esc(String(c.id))}" aria-label="Pilih pelanggan ${esc(c.name)}" ${selectedCustomerProfileIds.has(String(c.id))?'checked':''} onchange="toggleCustomerProfile('${esc(String(c.id))}',this.checked)"></td>`:''}<td><strong>${esc(c.name)}</strong></td><td>${esc(c.phone||'-')}</td><td>${c.transactions.length}</td><td>${rupiah(c.total)}</td><td>${rupiah(c.paid)}</td><td>${rupiah(c.balance)}</td><td>${c.last?new Date(c.last).toLocaleDateString('id-ID'):'-'}</td><td><button class="secondary" onclick="viewCustomerProfile('${c.id}')">Buka profil</button></td></tr>`).join('')}</tbody></table>`:'<p class="muted">Belum ada profil pelanggan yang cocok.</p>';
+ syncCustomerSelectionUi();
+} 
 window.viewCustomerProfile=id=>{
  const c=customerDirectoryRows().find(x=>String(x.id)===String(id));if(!c)return;
  const rows=c.transactions.slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
@@ -1215,10 +1408,79 @@ window.viewCustomerProfile=id=>{
  <h3>Riwayat transaksi pelanggan</h3>${rows.length?`<div style="overflow:auto"><table><thead><tr><th>Tanggal</th><th>No. struk</th><th>Rincian cucian</th><th>Tagihan</th><th>Dibayar</th><th>Sisa</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(t=>{const its=itemsForTransaction(t.id);const desc=its.length?its.map(x=>`${esc(x.item_name)}: ${Number(x.quantity).toLocaleString('id-ID')} ${esc(x.unit)}`).join('<br>'):`${Number(t.weight_kg||0)} kg`;return `<tr><td>${new Date(t.created_at).toLocaleString('id-ID')}</td><td>${esc(t.receipt_no)}</td><td>${desc}</td><td>${rupiah(t.subtotal)}</td><td>${rupiah(t.paid)}</td><td>${rupiah(t.balance)}</td><td>${esc(statusLabel(t.status))}</td><td><button class="secondary receipt-open-btn" type="button" data-reprint-id="${t.id}">Struk</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted">Belum ada transaksi yang terhubung ke profil ini.</p>'}`;
  detail.scrollIntoView({behavior:'smooth',block:'start'});
 };
-$('searchCustomer').oninput=renderCustomers;
+$('searchCustomer').oninput=()=>{selectedCustomerProfileIds.clear();renderCustomers()};
+$('selectAllCustomerProfiles').onchange=e=>window.selectVisibleCustomerProfiles(e.target.checked);
+$('clearCustomerSelection').onclick=clearCustomerSelection;
+$('bulkDeleteCustomerProfiles').onclick=()=>window.bulkDeleteCustomerProfiles();
+window.bulkDeleteCustomerProfiles=async()=>{
+ if(profile?.role!=='pemilik')return message('Hanya Pemilik yang dapat menghapus data pelanggan.');
+ const ids=[...selectedCustomerProfileIds].filter(id=>(customerProfiles||[]).some(c=>String(c.id)===id));
+ if(!ids.length)return message('Centang pelanggan yang ingin dihapus terlebih dahulu.');
+ const chosen=customerDirectoryRows().filter(c=>ids.includes(String(c.id)));
+ const preview=chosen.slice(0,5).map(c=>c.name+(c.phone?' ('+c.phone+')':'')).join(', ')+(chosen.length>5?' dan '+(chosen.length-5)+' pelanggan lainnya':'');
+ const ok=confirm(`HAPUS PERMANEN ${ids.length} profil pelanggan terpilih?\n\n${preview}\n\nYang dihapus hanya profil pelanggan (nama/nomor pada Database Pelanggan). Riwayat transaksi, struk, rincian cucian, dan pembayaran TIDAK ikut dihapus. Hubungan transaksi ke profil akan dilepas, tetapi salinan nama dan nomor pada transaksi lama tetap ada. Tindakan menghapus profil tidak dapat dibatalkan.`);
+ if(!ok)return;
+ const btn=$('bulkDeleteCustomerProfiles');if(btn){btn.disabled=true;btn.textContent='Menghapus...';}
+ try{
+  const {data,error}=await db.from('customers').delete().in('id',ids).select('id');
+  if(error)throw error;
+  const deletedCount=(data||[]).length;
+  if(deletedCount!==ids.length){
+   selectedCustomerProfileIds.clear();
+   $('customerProfileDetail').classList.add('hidden');
+   await refresh();
+   return message(`Hanya ${deletedCount} dari ${ids.length} profil berhasil dihapus. Periksa izin DELETE dan kebijakan RLS Owner pada tabel customers di Supabase.`);
+  }
+  selectedCustomerProfileIds.clear();
+  $('customerProfileDetail').classList.add('hidden');
+  if(ids.includes(String(selectedCustomerId))){selectedCustomerId=null;$('customerMatch').value='';}
+  await refresh();
+  message(`${deletedCount} profil pelanggan berhasil dihapus. Riwayat transaksi lama tetap tersimpan.`,true);
+ }catch(e){
+  message('Gagal menghapus profil pelanggan: '+e.message+' Pastikan izin DELETE tabel customers dan kebijakan RLS Owner sudah diatur di Supabase.');
+  syncCustomerSelectionUi();
+ }finally{
+  if(btn){btn.textContent='Hapus yang dipilih';btn.disabled=selectedCustomerProfileIds.size===0;}
+ }
+};
 
-function renderHistory(){let q=($('searchTx').value||'').toLowerCase(),s=$('filterStatus').value;let rows=transactions.filter(t=>(!s||t.status===s)&&(!q||(t.receipt_no+' '+t.customer_name_snapshot+' '+(t.phone_snapshot||'')).toLowerCase().includes(q)));$('history').innerHTML=tableHtml(rows,true)}
-$('searchTx').oninput=renderHistory;$('filterStatus').onchange=renderHistory;
+function syncHistorySelectionUi(){
+ const count=selectedHistoryTransactionIds.size;
+ const countLabel=$('selectedHistoryCount');if(countLabel)countLabel.textContent=count+' transaksi dipilih';
+ const deleteButton=$('bulkDeleteHistoryTx');if(deleteButton)deleteButton.disabled=count===0;
+ const selectAll=$('selectAllHistoryTx');
+ if(selectAll){
+  const selectedVisible=visibleHistoryTransactionIds.filter(id=>selectedHistoryTransactionIds.has(id)).length;
+  selectAll.checked=visibleHistoryTransactionIds.length>0&&selectedVisible===visibleHistoryTransactionIds.length;
+  selectAll.indeterminate=selectedVisible>0&&selectedVisible<visibleHistoryTransactionIds.length;
+ }
+}
+window.toggleHistoryTransaction=(id,checked)=>{
+ if(profile?.role!=='pemilik')return;
+ if(checked)selectedHistoryTransactionIds.add(String(id));else selectedHistoryTransactionIds.delete(String(id));
+ syncHistorySelectionUi();
+};
+window.selectVisibleHistoryTransactions=checked=>{
+ if(profile?.role!=='pemilik')return;
+ visibleHistoryTransactionIds.forEach(id=>checked?selectedHistoryTransactionIds.add(id):selectedHistoryTransactionIds.delete(id));
+ document.querySelectorAll('.history-tx-row-check').forEach(el=>{el.checked=!!checked});
+ syncHistorySelectionUi();
+};
+function clearHistorySelection(){selectedHistoryTransactionIds.clear();renderHistory()}
+function renderHistory(){
+ let q=($('searchTx').value||'').toLowerCase(),s=$('filterStatus').value;
+ let rows=transactions.filter(t=>(!s||t.status===s)&&(!q||(t.receipt_no+' '+t.customer_name_snapshot+' '+(t.phone_snapshot||'')).toLowerCase().includes(q)));
+ const validIds=new Set(transactions.map(t=>String(t.id)));
+ selectedHistoryTransactionIds=new Set([...selectedHistoryTransactionIds].filter(id=>validIds.has(id)));
+ visibleHistoryTransactionIds=rows.map(t=>String(t.id));
+ $('history').innerHTML=tableHtml(rows,true);
+ syncHistorySelectionUi();
+}
+$('searchTx').oninput=()=>{selectedHistoryTransactionIds.clear();renderHistory()};
+$('filterStatus').onchange=()=>{selectedHistoryTransactionIds.clear();renderHistory()};
+$('selectAllHistoryTx').onchange=e=>window.selectVisibleHistoryTransactions(e.target.checked);
+$('clearHistorySelection').onclick=clearHistorySelection;
+$('bulkDeleteHistoryTx').onclick=()=>window.bulkDeleteHistoryTransactions();
 let historyReceiptHome=null;
 let historyReceiptNextSibling=null;
 window.reprint=id=>{
@@ -1283,6 +1545,36 @@ window.sendLaundryWhatsApp=id=>{
   : `Assalamu’alaikum ${t.customer_name_snapshot||'Bapak/Ibu'}, informasi laundry dari AN-NUR LAUNDRY.\\nNo. struk: ${t.receipt_no}\\nStatus saat ini: ${statusLabel(t.status)}.\\nTerima kasih.`;
  window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank','noopener');
 };
+window.bulkDeleteHistoryTransactions=async()=>{
+ if(profile?.role!=='pemilik')return message('Hanya Pemilik yang dapat menghapus transaksi.');
+ const ids=[...selectedHistoryTransactionIds].filter(id=>transactions.some(t=>String(t.id)===id));
+ if(!ids.length)return message('Centang transaksi yang ingin dihapus terlebih dahulu.');
+ const chosen=ids.map(id=>transactions.find(t=>String(t.id)===id)).filter(Boolean);
+ const preview=chosen.slice(0,5).map(t=>t.receipt_no).join(', ')+(chosen.length>5?' dan '+(chosen.length-5)+' transaksi lainnya':'');
+ const ok=confirm(`HAPUS PERMANEN ${ids.length} transaksi terpilih?\n\n${preview}\n\nData transaksi, rincian cucian, dan riwayat pembayaran terkait akan ikut terhapus. Tindakan ini tidak dapat dibatalkan.`);
+ if(!ok)return;
+ const btn=$('bulkDeleteHistoryTx');if(btn){btn.disabled=true;btn.textContent='Menghapus...';}
+ try{
+  // FK ON DELETE CASCADE on transaction_items and payment_entries removes child rows automatically.
+  const {data,error}=await db.from('transactions').delete().in('id',ids).select('id');
+  if(error)throw error;
+  const deletedCount=(data||[]).length;
+  if(deletedCount!==ids.length){
+   await refresh();
+   selectedHistoryTransactionIds.clear();
+   return message(`Hanya ${deletedCount} dari ${ids.length} transaksi berhasil dihapus. Periksa izin DELETE dan kebijakan RLS Owner di Supabase.`);
+  }
+  selectedHistoryTransactionIds.clear();
+  await refresh();
+  message(`${deletedCount} transaksi berhasil dihapus sekaligus.`,true);
+ }catch(e){
+  message('Gagal menghapus transaksi terpilih: '+e.message+' Pastikan izin DELETE tabel transactions diberikan kepada authenticated dan kebijakan RLS hanya mengizinkan Owner aktif.');
+  syncHistorySelectionUi();
+ }finally{
+  if(btn){btn.textContent='Hapus yang dipilih';btn.disabled=selectedHistoryTransactionIds.size===0;}
+ }
+};
+
 window.deleteTransaction=async(id)=>{
  if(profile?.role!=='pemilik')return message('Hanya Pemilik yang dapat menghapus transaksi.');
  const t=transactions.find(x=>String(x.id)===String(id));
