@@ -11,6 +11,7 @@ h1{font-size:20px;margin:0}header small{opacity:.8}.wrap{max-width:1100px;margin
 .card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #102e2010}
 .share-icon{width:20px;height:20px;display:block;margin:0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .staff-mode .record-actions{display:none}
+.contoh{background:#f1f7f3;border:1px solid #d5e5db;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:14px}.contoh summary{cursor:pointer;font-weight:700;color:var(--green)}.contoh table{width:auto;margin:6px 0}
 label{display:block;font-weight:650;font-size:13px;margin:10px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8d0;border-radius:9px;font:inherit;background:white}
 button{border:0;border-radius:9px;padding:11px 15px;background:var(--green);color:white;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
 button.secondary{background:#e9f1ec;color:#194b37}button.danger{background:#a33b3b}button:disabled{opacity:.5;cursor:not-allowed}
@@ -215,7 +216,18 @@ button.receipt-open-btn{position:relative!important;z-index:30!important;pointer
 <section id="tutupkas" class="view hidden">
 <h2>Tutup Kas Harian</h2>
 <div class="card">
-<p class="muted">Cocokkan uang fisik di laci dengan pembayaran transaksi yang dicatat oleh akun yang sedang login pada tanggal ini.</p>
+<p class="muted">Diisi di akhir shift untuk mencocokkan uang di laci dengan transaksi yang dicatat akun ini. Cukup isi empat kolom di bawah; angka di dalam kotak dihitung otomatis.</p>
+<details class="contoh"><summary>Lihat contoh pengisian</summary>
+<p>Pagi hari laci berisi uang kembalian Rp 100.000. Selama shift, pelanggan membayar tunai Rp 250.000. Kasir juga membeli plastik Rp 15.000 memakai uang laci.</p>
+<table><tbody>
+<tr><td>Saldo kas awal shift</td><td><strong>100000</strong></td></tr>
+<tr><td>Kas masuk lain</td><td><strong>0</strong></td></tr>
+<tr><td>Pengeluaran tunai</td><td><strong>15000</strong></td></tr>
+<tr><td>Uang fisik hasil hitung</td><td><strong>335000</strong></td></tr>
+</tbody></table>
+<p>Pembayaran tunai Rp 250.000 tidak perlu diketik karena sudah terisi dari transaksi. Kas yang seharusnya ada: 100.000 + 250.000 + 0 − 15.000 = <strong>Rp 335.000</strong>, jadi kas sesuai.</p>
+<p>Kalau uang di laci ternyata hanya Rp 330.000, tetap tulis <strong>330000</strong>. Aplikasi akan menampilkan kekurangan Rp 5.000, lalu tulis penyebabnya di Catatan penutupan.</p>
+</details>
 <div class="grid">
 <div><label>Tanggal tutup kas</label><input id="closingDate" type="date"></div>
 <div><label>Nama petugas</label><input id="closingStaff" readonly></div>
@@ -225,16 +237,17 @@ button.receipt-open-btn{position:relative!important;z-index:30!important;pointer
 <div class="card"><div class="muted">Pembayaran tunai tercatat</div><div class="stat" id="closeSales">Rp0</div></div>
 <div class="card"><div class="muted">Pembayaran non-tunai (tidak masuk laci)</div><div class="stat" id="closeNonCash">Rp0</div></div>
 <div class="card"><div class="muted">Saldo kas awal</div><div class="stat" id="closeOpeningLabel">Rp0</div></div>
-<div class="card"><div class="muted">Kas yang seharusnya ada</div><div class="stat" id="closeExpected">Rp0</div></div>
+<div class="card"><div class="muted">Kas yang seharusnya ada</div><div class="stat" id="closeExpected">Rp0</div><small class="muted">Saldo awal + tunai + kas masuk lain − pengeluaran</small></div>
 </div>
 <div class="grid">
-<div><label>Saldo kas awal shift (Rp)</label><input id="openingCash" type="number" min="0" step="500" value="0"></div>
-<div><label>Kas masuk lain selama shift (Rp)</label><input id="otherCashIn" type="number" min="0" step="500" value="0"></div>
-<div><label>Pengeluaran tunai selama shift (Rp)</label><input id="cashOut" type="number" min="0" step="500" value="0"></div>
-<div><label>Uang fisik hasil hitung (Rp)</label><input id="actualCash" type="number" min="0" step="500" placeholder="Hitung uang di laci kas"></div>
+<div><label>Saldo kas awal shift (Rp)</label><input id="openingCash" type="number" min="0" step="500" value="0"><small class="muted">Uang yang sudah ada di laci sebelum mulai kerja, misalnya uang kembalian. Contoh: 100000</small></div>
+<div><label>Kas masuk lain selama shift (Rp)</label><input id="otherCashIn" type="number" min="0" step="500" value="0"><small class="muted">Uang masuk ke laci yang bukan dari cucian, misalnya tambahan uang receh dari Owner. Kalau tidak ada, isi 0</small></div>
+<div><label>Pengeluaran tunai selama shift (Rp)</label><input id="cashOut" type="number" min="0" step="500" value="0"><small class="muted">Uang laci yang dipakai, misalnya beli plastik atau sabun. Contoh: 15000. Kalau tidak ada, isi 0</small></div>
+<div><label>Uang fisik hasil hitung (Rp)</label><input id="actualCash" type="number" min="0" step="500" placeholder="Contoh: 335000"><small class="muted">Hitung semua uang kertas dan koin di laci, lalu tulis jumlah aslinya. Jangan menyalin angka di kotak</small></div>
 </div>
+<p class="muted">Tulis angka tanpa titik dan tanpa Rp: seratus ribu ditulis 100000.</p>
 <div class="notice" id="cashDifference">Masukkan saldo kas awal dan uang fisik untuk menghitung selisih.</div>
-<label>Catatan penutupan</label><textarea id="closingNotes" rows="3" placeholder="Contoh: selisih karena uang kembalian / pengeluaran tunai..."></textarea>
+<label>Catatan penutupan</label><textarea id="closingNotes" rows="3" placeholder="Contoh: kurang Rp 5.000 karena salah memberi kembalian ke pelanggan"></textarea>
 <button id="previewClosing" class="secondary">Hitung ulang</button>
 <button id="saveClosing">Simpan tutup kas</button>
 <p class="muted">Tutup kas hanya dapat disimpan satu kali per petugas per tanggal. Jika ada kesalahan, Pemilik perlu meninjau catatan penutupan sebelum koreksi dilakukan.</p>
@@ -634,7 +647,7 @@ function closingMetrics(){
  const opening=Number($('openingCash').value||0),otherIn=Number($('otherCashIn').value||0),cashOut=Number($('cashOut').value||0),actual=Number($('actualCash').value||0),expected=opening+paid+otherIn-cashOut,diff=actual-expected;
  $('closeTxCount').textContent=mine.length;$('closeSales').textContent=rupiah(paid);$('closeNonCash').textContent=rupiah(nonCash);
  $('closeOpeningLabel').textContent=rupiah(opening);$('closeExpected').textContent=rupiah(expected);
- $('cashDifference').textContent=$('actualCash').value===''?'Masukkan uang fisik untuk menghitung selisih.':(diff===0?'Kas sesuai. Tidak ada selisih.':(diff>0?'Kelebihan kas: ':'Kekurangan kas: ')+rupiah(Math.abs(diff)));
+ $('cashDifference').textContent=$('actualCash').value===''?'Masukkan uang fisik untuk menghitung selisih.':(diff===0?'Kas sesuai. Tidak ada selisih.':(diff>0?'Kelebihan kas: ':'Kekurangan kas: ')+rupiah(Math.abs(diff))+'. Hitung uangnya sekali lagi. Kalau hasilnya tetap sama, tulis penyebabnya di Catatan penutupan.');
  $('cashDifference').className=$('actualCash').value!==''&&diff===0?'notice success':'notice';
  return {val,mine,paid,nonCash,opening,otherIn,cashOut,actual,expected,diff};
 }

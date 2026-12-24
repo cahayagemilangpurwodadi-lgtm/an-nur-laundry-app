@@ -1,4 +1,4 @@
-const CACHE_NAME = "an-nur-laundry-shell-v22-menu-staff";
+const CACHE_NAME = "an-nur-laundry-shell-v23-contoh-tutup-kas";
 const APP_SHELL = [
   "./",
   "./index.html",
