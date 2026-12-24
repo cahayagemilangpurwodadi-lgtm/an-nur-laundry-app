@@ -90,7 +90,7 @@ button.receipt-open-btn{position:relative!important;z-index:30!important;pointer
 <div class="wrap">
 <div id="msg"></div>
 <section id="login" class="card" style="max-width:440px;margin:35px auto">
-<h2>Masuk aplikasi</h2><p class="muted">Gunakan akun Pemilik atau Kasir yang sudah dibuat di Supabase.</p>
+<h2>Masuk aplikasi</h2><p class="muted">Gunakan akun Owner atau Staff yang sudah dibuat di Supabase.</p>
 <form id="loginForm" autocomplete="on">
 <label for="email">Email</label><input id="email" name="username" type="email" autocomplete="username" placeholder="nama@email.com">
 <label for="password">Password</label>
@@ -100,7 +100,7 @@ button.receipt-open-btn{position:relative!important;z-index:30!important;pointer
 </div>
 <label class="remember-login" for="rememberLogin">
   <input id="rememberLogin" type="checkbox">
-  <span><strong>Ingat saya di perangkat ini</strong><small>Email akan diingat dan tersedia pada tombol Login cepat Owner/Kasir.</small></span>
+  <span><strong>Ingat saya di perangkat ini</strong><small>Email akan diingat dan tersedia pada tombol Login cepat Owner/Staff.</small></span>
 </label>
 <label class="remember-login" for="rememberPassword">
   <input id="rememberPassword" type="checkbox">
@@ -110,9 +110,9 @@ button.receipt-open-btn{position:relative!important;z-index:30!important;pointer
   <div class="quick-login-title">Login cepat</div>
   <div class="quick-login-buttons">
     <button id="quickOwnerLogin" class="secondary" type="button">Masuk sebagai Owner</button>
-    <button id="quickCashierLogin" class="secondary" type="button">Masuk sebagai Kasir</button>
+    <button id="quickCashierLogin" class="secondary" type="button">Masuk sebagai Staff</button>
   </div>
-  <small class="quick-login-note">Pilih Owner atau Kasir untuk mengisi email. Ketuk kolom sandi dan pilih sandi akun yang tersimpan di Google Password Manager; konfirmasi sidik jari/PIN perangkat bila diminta.</small>
+  <small class="quick-login-note">Pilih Owner atau Staff untuk mengisi email. Ketuk kolom sandi dan pilih sandi akun yang tersimpan di Google Password Manager; konfirmasi sidik jari/PIN perangkat bila diminta.</small>
 </div>
 <button id="loginBtn" type="submit">Login</button>
 </form>
@@ -218,7 +218,7 @@ button.receipt-open-btn{position:relative!important;z-index:30!important;pointer
 <div class="card">
 <p class="muted">Diisi di akhir shift untuk mencocokkan uang di laci dengan transaksi yang dicatat akun ini. Cukup isi empat kolom di bawah; angka di dalam kotak dihitung otomatis.</p>
 <details class="contoh"><summary>Lihat contoh pengisian</summary>
-<p>Pagi hari laci berisi uang kembalian Rp 100.000. Selama shift, pelanggan membayar tunai Rp 250.000. Kasir juga membeli plastik Rp 15.000 memakai uang laci.</p>
+<p>Pagi hari laci berisi uang kembalian Rp 100.000. Selama shift, pelanggan membayar tunai Rp 250.000. Staff juga membeli plastik Rp 15.000 memakai uang laci.</p>
 <table><tbody>
 <tr><td>Saldo kas awal shift</td><td><strong>100000</strong></td></tr>
 <tr><td>Kas masuk lain</td><td><strong>0</strong></td></tr>
@@ -250,7 +250,7 @@ button.receipt-open-btn{position:relative!important;z-index:30!important;pointer
 <label>Catatan penutupan</label><textarea id="closingNotes" rows="3" placeholder="Contoh: kurang Rp 5.000 karena salah memberi kembalian ke pelanggan"></textarea>
 <button id="previewClosing" class="secondary">Hitung ulang</button>
 <button id="saveClosing">Simpan tutup kas</button>
-<p class="muted">Tutup kas hanya dapat disimpan satu kali per petugas per tanggal. Jika ada kesalahan, Pemilik perlu meninjau catatan penutupan sebelum koreksi dilakukan.</p>
+<p class="muted">Tutup kas hanya dapat disimpan satu kali per petugas per tanggal. Jika ada kesalahan, Owner perlu meninjau catatan penutupan sebelum koreksi dilakukan.</p>
 </div>
 <div class="card">
 <h3>Riwayat tutup kas</h3>
@@ -290,10 +290,10 @@ button.receipt-open-btn{position:relative!important;z-index:30!important;pointer
 <p class="muted">Grafik mengikuti periode rekap yang dipilih.</p>
 </div>
 <div class="card">
-<h3>Kas masuk, kas keluar & modal pemilik</h3>
+<h3>Kas masuk, kas keluar & modal Owner</h3>
 <div class="grid">
 <div><label>Tanggal</label><input id="cashDate" type="date"></div>
-<div><label>Jenis arus kas</label><select id="cashType"><option value="modal">Modal tambahan pemilik</option><option value="masuk">Kas masuk lainnya</option><option value="keluar">Kas keluar lainnya</option><option value="prive">Pengambilan pemilik (prive)</option></select></div>
+<div><label>Jenis arus kas</label><select id="cashType"><option value="modal">Modal tambahan Owner</option><option value="masuk">Kas masuk lainnya</option><option value="keluar">Kas keluar lainnya</option><option value="prive">Pengambilan Owner (prive)</option></select></div>
 <div><label>Metode</label><select id="cashMethod"><option>Tunai</option><option>Transfer</option><option>QRIS</option><option>Lainnya</option></select></div>
 <div><label>Jumlah (Rp)</label><input id="cashAmount" type="number" min="1" placeholder="Contoh: 500000"></div>
 <div><label>Keterangan</label><input id="cashDescription" placeholder="Contoh: tambahan modal awal"></div>
@@ -377,7 +377,7 @@ button.receipt-open-btn{position:relative!important;z-index:30!important;pointer
 <p id="printerApps" class="muted"></p>
 <label id="printerInvertRow" class="hidden"><input id="printerInvert" type="checkbox" style="width:auto;margin-right:8px">Balik hitam-putih (centang hanya bila label tercetak hitam semua)</label>
 <button id="printerTest" type="button">Tes struk</button> <button id="printerTestLabel" type="button">Tes label</button> <button id="printerChange" class="secondary hidden" type="button">Ganti printer Bluetooth</button></div>
-<div id="staffMenuSettings" class="card owner-only"><h3>Pengaturan Tampilan Staff</h3><p class="muted">Centang menu yang boleh dipakai akun Staff/Kasir. Rekap & Pengeluaran memperlihatkan omzet dan laba; di sana Staff bisa melihat dan mencatat, sedangkan mengedit dan menghapus catatan tetap khusus Owner.</p>
+<div id="staffMenuSettings" class="card owner-only"><h3>Pengaturan Tampilan Staff</h3><p class="muted">Centang menu yang boleh dipakai akun Staff. Rekap & Pengeluaran memperlihatkan omzet dan laba; di sana Staff bisa melihat dan mencatat, sedangkan mengedit dan menghapus catatan tetap khusus Owner.</p>
 <div class="grid">
 <label><input class="staff-menu-check" type="checkbox" data-menu="dashboard" checked style="width:auto;margin-right:8px">Dashboard</label>
 <label><input class="staff-menu-check" type="checkbox" data-menu="transaksi" checked style="width:auto;margin-right:8px">Transaksi baru</label>
@@ -461,7 +461,7 @@ function setupQuickLogin(){
   let hasSavedAccount=false;
   const choices=[
     {role:'pemilik',button:$('quickOwnerLogin'),label:'Owner'},
-    {role:'kasir',button:$('quickCashierLogin'),label:'Kasir'}
+    {role:'kasir',button:$('quickCashierLogin'),label:'Staff'}
   ];
   for(const choice of choices){
     try{
@@ -506,15 +506,19 @@ $('rememberPassword').addEventListener('change',()=>{
   if($('rememberPassword').checked)message('Sandi tidak disimpan oleh aplikasi. Setelah login berhasil, browser mungkin menawarkan untuk menyimpannya.',true);
 });
 async function login(){try{const email=$('email').value.trim();const password=$('password').value;const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;try{if($('rememberLogin').checked){localStorage.setItem(REMEMBER_EMAIL_KEY,email)}else{localStorage.removeItem(REMEMBER_EMAIL_KEY)}}catch(e){}await start(data.user)}catch(e){message('Login gagal: '+e.message)}}
-async function start(user){currentUser=user;const {data:p,error}=await db.from('profiles').select('*').eq('id',user.id).single();if(error||!p||!p.active){await db.auth.signOut();message('Profil belum aktif atau belum terhubung. Hubungi pemilik.');return}profile=p;
+// Di Supabase perannya tetap "pemilik" dan "kasir" (dipakai aturan akses); di layar disebut Owner dan Staff.
+// Nama bawaan akun "Pemilik AN-NUR" dan "Kasir AN-NUR" ikut disesuaikan, nama orang ditampilkan apa adanya.
+function personName(name){return String(name||'-').replace(/^pemilik(?= AN-NUR$)/i,'Owner').replace(/^kasir(?= AN-NUR$)/i,'Staff')}
+function accountName(p){const name=personName(p.full_name),role=p.role==='pemilik'?'Owner':'Staff';return name.startsWith(role+' ')?name:name+' · '+role}
+async function start(user){currentUser=user;const {data:p,error}=await db.from('profiles').select('*').eq('id',user.id).single();if(error||!p||!p.active){await db.auth.signOut();message('Profil belum aktif atau belum terhubung. Hubungi Owner.');return}profile=p;
   try{if($('rememberLogin').checked && user.email && ROLE_EMAIL_KEYS[p.role]){localStorage.setItem(ROLE_EMAIL_KEYS[p.role],user.email);setupQuickLogin()}}catch(e){}
-$('login').classList.add('hidden');$('app').classList.remove('hidden');$('userbox').textContent=p.full_name+' · '+p.role;
+$('login').classList.add('hidden');$('app').classList.remove('hidden');$('userbox').textContent=accountName(p);
 // Halaman (.view) hanya dibuka lewat tab(); di sini cukup menu dan kartu khusus Owner.
 document.body.classList.toggle('staff-mode',p.role!=='pemilik');
 document.querySelectorAll('.owner-only:not(.view)').forEach(x=>x.classList.toggle('hidden',p.role!=='pemilik'));
 tab('dashboard');
-$('profileInfo').textContent=p.full_name+' ('+p.role+') · '+user.email;
-$('roleInfo').textContent=p.role==='pemilik'?'Mode Pemilik aktif: Anda dapat melihat seluruh omzet, laba, pengeluaran, saldo, laporan, dan pengaturan usaha.':'Mode Staff/Kasir aktif: Anda dapat melayani pelanggan, membuat transaksi, menerima pembayaran, mencetak struk, dan memperbarui pekerjaan. Menu yang terlihat mengikuti pengaturan Owner.';
+$('profileInfo').textContent=accountName(p)+' · '+user.email;
+$('roleInfo').textContent=p.role==='pemilik'?'Mode Owner aktif: Anda dapat melihat seluruh omzet, laba, pengeluaran, saldo, laporan, dan pengaturan usaha.':'Mode Staff aktif: Anda dapat melayani pelanggan, membuat transaksi, menerima pembayaran, mencetak struk, dan memperbarui pekerjaan. Menu yang terlihat mengikuti pengaturan Owner.';
 await loadStaffMenuSettings();applyStaffMenuSettings();
 await loadRates();await refresh();await loadExpenses();await loadFinanceExtras();await loadClosingRows();
 }
@@ -658,12 +662,12 @@ async function loadClosingRows(){
 }
 function renderClosingHistory(){
  let rows=profile.role==='pemilik'?closingRows:closingRows.filter(x=>x.closed_by===currentUser.id);
- $('closingHistory').innerHTML=rows.length?`<table><thead><tr><th>Tanggal</th><th>Petugas</th><th>Transaksi</th><th>Kas awal</th><th>Penjualan tunai</th><th>Kas masuk lain</th><th>Kas keluar</th><th>Seharusnya</th><th>Fisik</th><th>Selisih</th><th>Catatan</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${x.closing_date}</td><td>${esc(x.staff_name||'-')}</td><td>${x.transaction_count}</td><td>${rupiah(x.opening_cash)}</td><td>${rupiah(x.cash_sales)}</td><td>${rupiah(x.other_cash_in||0)}</td><td>${rupiah(x.cash_out||0)}</td><td>${rupiah(x.expected_cash)}</td><td>${rupiah(x.actual_cash)}</td><td><strong>${Number(x.difference)===0?'Sesuai':(Number(x.difference)>0?'Lebih ':'Kurang ')+rupiah(Math.abs(Number(x.difference)))}</strong></td><td>${esc(x.notes||'-')}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Belum ada catatan tutup kas.</p>';
+ $('closingHistory').innerHTML=rows.length?`<table><thead><tr><th>Tanggal</th><th>Petugas</th><th>Transaksi</th><th>Kas awal</th><th>Penjualan tunai</th><th>Kas masuk lain</th><th>Kas keluar</th><th>Seharusnya</th><th>Fisik</th><th>Selisih</th><th>Catatan</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${x.closing_date}</td><td>${esc(personName(x.staff_name))}</td><td>${x.transaction_count}</td><td>${rupiah(x.opening_cash)}</td><td>${rupiah(x.cash_sales)}</td><td>${rupiah(x.other_cash_in||0)}</td><td>${rupiah(x.cash_out||0)}</td><td>${rupiah(x.expected_cash)}</td><td>${rupiah(x.actual_cash)}</td><td><strong>${Number(x.difference)===0?'Sesuai':(Number(x.difference)>0?'Lebih ':'Kurang ')+rupiah(Math.abs(Number(x.difference)))}</strong></td><td>${esc(x.notes||'-')}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Belum ada catatan tutup kas.</p>';
 }
 let closingFormShowsSaved=false;
 async function refreshClosingPreview(){
  const {val}=closeDayRange();
- $('closingStaff').value=profile?.full_name||'';
+ $('closingStaff').value=personName(profile?.full_name);
  const existing=closingRows.find(x=>x.closing_date===val&&x.closed_by===currentUser.id);
  $('saveClosing').disabled=!!existing;
  $('saveClosing').textContent=existing?'Tutup kas tanggal ini sudah tersimpan':'Simpan tutup kas';
@@ -769,7 +773,7 @@ function resetRecordForm(kind){
  r.editing=null;$(r.button).textContent=r.addLabel;r.cancelButton.classList.add('hidden');
 }
 window.editRecord=(kind,id)=>{
- if(profile?.role!=='pemilik')return message('Hanya Pemilik yang dapat mengubah data ini.');
+ if(profile?.role!=='pemilik')return message('Hanya Owner yang dapat mengubah data ini.');
  const r=RECORDS[kind],row=r.rows().find(x=>String(x.id)===String(id));
  if(!row)return message('Data tidak ditemukan. Tekan Perbarui rekap lalu coba lagi.');
  resetRecordForm(kind);r.editing=row;
@@ -779,7 +783,7 @@ window.editRecord=(kind,id)=>{
  const first=$(Object.keys(r.fields)[0]);first.focus({preventScroll:true});first.scrollIntoView({behavior:'smooth',block:'center'});
 };
 window.deleteRecord=async(kind,id)=>{
- if(profile?.role!=='pemilik')return message('Hanya Pemilik yang dapat menghapus data ini.');
+ if(profile?.role!=='pemilik')return message('Hanya Owner yang dapat menghapus data ini.');
  const r=RECORDS[kind],row=r.rows().find(x=>String(x.id)===String(id));
  if(!row)return message('Data tidak ditemukan. Tekan Perbarui rekap lalu coba lagi.');
  const notes=[r.children?.note,row.receipt_path?'File foto notanya tetap ada di penyimpanan Supabase.':''].filter(Boolean).join(' ');
@@ -1017,7 +1021,7 @@ async function saveTransaction(){
  savingTransaction=true;syncSaveButton();
  let saved=null;
  try{saved=await storeSale()}
- catch(e){message(pendingSale?.tx?'Transaksi '+pendingSale.tx.receipt_no+' sudah tercatat, tetapi rinciannya belum lengkap: '+e.message+'. Jangan tutup aplikasi; tekan "Lanjutkan simpan" untuk melengkapinya. Jika tetap gagal, catat nomor ini dan hubungi Pemilik.':'Gagal menyimpan transaksi: '+e.message,false,20000)}
+ catch(e){message(pendingSale?.tx?'Transaksi '+pendingSale.tx.receipt_no+' sudah tercatat, tetapi rinciannya belum lengkap: '+e.message+'. Jangan tutup aplikasi; tekan "Lanjutkan simpan" untuk melengkapinya. Jika tetap gagal, catat nomor ini dan hubungi Owner.':'Gagal menyimpan transaksi: '+e.message,false,20000)}
  finally{savingTransaction=false;syncSaveButton()}
  if(saved)archiveSavedReceipt(saved);
 }
@@ -1119,7 +1123,7 @@ function receiptView(t){
  return {
   no:String(t.receipt_no||'-'),
   date:at.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})+' '+at.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),
-  cashier:'Kasir: '+(profile?.full_name||profile?.name||'-'),
+  cashier:'Petugas: '+personName(profile?.full_name||profile?.name),
   customer:String(t.customer_name_snapshot||'-'),phone:String(t.phone_snapshot||'-'),
   items:items.map(x=>[String(x.item_name||x.service_name||'Cucian'),number(x.quantity)+' '+String(x.unit||'')+' × '+number(x.unit_price),number(x.line_total??x.subtotal)]),
   total:'Rp '+number(t.subtotal),payments:payments.map(([label,amount])=>[label,'Rp '+number(amount)]),
@@ -1780,7 +1784,7 @@ $('selectAllCustomerProfiles').onchange=e=>window.selectVisibleCustomerProfiles(
 $('clearCustomerSelection').onclick=clearCustomerSelection;
 $('bulkDeleteCustomerProfiles').onclick=()=>window.bulkDeleteCustomerProfiles();
 window.bulkDeleteCustomerProfiles=async()=>{
- if(profile?.role!=='pemilik')return message('Hanya Pemilik yang dapat menghapus data pelanggan.');
+ if(profile?.role!=='pemilik')return message('Hanya Owner yang dapat menghapus data pelanggan.');
  const ids=[...selectedCustomerProfileIds].filter(id=>(customerProfiles||[]).some(c=>String(c.id)===id));
  if(!ids.length)return message('Centang pelanggan yang ingin dihapus terlebih dahulu.');
  const chosen=customerDirectoryRows().filter(c=>ids.includes(String(c.id)));
@@ -1911,7 +1915,7 @@ window.sendLaundryWhatsApp=id=>{
  window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg),'_blank','noopener');
 };
 window.bulkDeleteHistoryTransactions=async()=>{
- if(profile?.role!=='pemilik')return message('Hanya Pemilik yang dapat menghapus transaksi.');
+ if(profile?.role!=='pemilik')return message('Hanya Owner yang dapat menghapus transaksi.');
  const ids=[...selectedHistoryTransactionIds].filter(id=>transactions.some(t=>String(t.id)===id));
  if(!ids.length)return message('Centang transaksi yang ingin dihapus terlebih dahulu.');
  const chosen=ids.map(id=>transactions.find(t=>String(t.id)===id)).filter(Boolean);
@@ -1941,7 +1945,7 @@ window.bulkDeleteHistoryTransactions=async()=>{
 };
 
 window.deleteTransaction=async(id)=>{
- if(profile?.role!=='pemilik')return message('Hanya Pemilik yang dapat menghapus transaksi.');
+ if(profile?.role!=='pemilik')return message('Hanya Owner yang dapat menghapus transaksi.');
  const t=transactions.find(x=>String(x.id)===String(id));
  if(!t)return message('Transaksi tidak ditemukan.');
  const ok=confirm(`HAPUS PERMANEN transaksi ${t.receipt_no} atas nama ${t.customer_name_snapshot}?\n\nData transaksi dan riwayat pembayarannya akan dihapus. Tindakan ini tidak dapat dibatalkan.`);
