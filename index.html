@@ -12,6 +12,7 @@ h1{font-size:20px;margin:0}header small{opacity:.8}.wrap{max-width:1100px;margin
 .share-icon{width:20px;height:20px;display:block;margin:0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
 .staff-mode .record-actions{display:none}
 .contoh{background:#f1f7f3;border:1px solid #d5e5db;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:14px}.contoh summary{cursor:pointer;font-weight:700;color:var(--green)}.contoh table{width:auto;margin:6px 0}
+@media(max-width:640px){.pay-table,.pay-table tbody,.pay-table tr,.pay-table td{display:block;width:auto}.pay-table thead{display:none}.pay-table tr{border:1px solid #d5e5db;border-radius:10px;padding:8px 12px;margin:0 0 10px}.pay-table td{border:0;padding:4px 0;display:flex;justify-content:space-between;gap:12px;font-size:14px;text-align:right}.pay-table td::before{content:attr(data-label);color:var(--muted);text-align:left}.pay-table td:first-child{text-align:left;font-size:15px}.pay-table td:first-child::before,.pay-table td:last-child::before{content:none}.pay-table td:last-child{flex-wrap:wrap;justify-content:flex-start;gap:6px}.pay-table td:last-child button{margin:4px 0}}
 label{display:block;font-weight:650;font-size:13px;margin:10px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8d0;border-radius:9px;font:inherit;background:white}
 button{border:0;border-radius:9px;padding:11px 15px;background:var(--green);color:white;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
 button.secondary{background:#e9f1ec;color:#194b37}button.danger{background:#a33b3b}button:disabled{opacity:.5;cursor:not-allowed}
@@ -126,6 +127,7 @@ button.receipt-open-btn{position:relative!important;z-index:30!important;pointer
 <button class="tab" data-tab="pelanggan">Pelanggan</button>
 <button class="tab" data-tab="tutupkas">Tutup Kas</button>
 <button class="tab owner-only" data-tab="laporan">Rekap & Pengeluaran</button>
+<button class="tab owner-only" data-tab="gaji">Gaji & Anggaran</button>
 <button class="tab owner-only" data-tab="tarif">Pengaturan tarif</button>
 <button class="tab" data-tab="akun">Akun</button>
 <button id="logout" class="secondary right">Keluar</button>
@@ -367,6 +369,43 @@ button.receipt-open-btn{position:relative!important;z-index:30!important;pointer
 <h3>Daftar pengeluaran pada periode terpilih</h3><div id="expenseList" style="overflow:auto"></div>
 </div>
 </section>
+<section id="gaji" class="view hidden owner-only"><h2>Gaji & Anggaran Bulanan</h2>
+<div class="card">
+<p class="muted">Pemasukan satu bulan dibagi otomatis untuk gaji karyawan dan kebutuhan usaha. <span class="owner-only">Atur pembagiannya sekali, bulan berikutnya tinggal dilihat hasilnya.</span><span id="payReadOnly" class="hidden">Halaman ini hanya untuk dilihat. Pengaturan gaji dan pencatatan pembayaran dilakukan Owner.</span></p>
+<details class="contoh"><summary>Lihat contoh pembagian</summary>
+<p>Pemasukan bulan ini Rp 10.000.000 dari 2.500 kg cucian.</p>
+<table><tbody>
+<tr><td>Tukang cuci</td><td>Rp 500 per kg</td><td><strong>Rp 1.250.000</strong></td></tr>
+<tr><td>Tukang setrika</td><td>15% dari pemasukan</td><td><strong>Rp 1.500.000</strong></td></tr>
+<tr><td>Kasir</td><td>Tetap per bulan</td><td><strong>Rp 1.200.000</strong></td></tr>
+<tr><td>Sabun dan bahan</td><td>10% dari pemasukan</td><td><strong>Rp 1.000.000</strong></td></tr>
+<tr><td>Listrik</td><td>Tetap per bulan</td><td><strong>Rp 600.000</strong></td></tr>
+</tbody></table>
+<p>Sisa untuk Owner: <strong>Rp 4.450.000</strong>. Angka ini hanya contoh, sesuaikan dengan usaha Anda.</p>
+</details>
+<div class="grid"><div><label for="payMonth">Bulan</label><select id="payMonth"></select></div><div><label for="payYear">Tahun</label><select id="payYear"></select></div></div>
+<div class="grid" style="margin-top:12px">
+<div class="card"><div class="muted">Pemasukan bulan ini</div><div class="stat" id="payIncome">Rp0</div><small class="muted" id="payIncomeNote"></small></div>
+<div class="card"><div class="muted">Total gaji karyawan</div><div class="stat" id="paySalary">Rp0</div><small class="muted" id="paySalaryNote"></small></div>
+<div class="card"><div class="muted">Kebutuhan usaha</div><div class="stat" id="payNeeds">Rp0</div><small class="muted">Jatah, atau pengeluaran tercatat bila lebih besar</small></div>
+<div class="card"><div class="muted">Sisa untuk Owner</div><div class="stat" id="payRest">Rp0</div><small class="muted">Pemasukan − gaji − kebutuhan</small></div>
+</div>
+<div class="notice" id="payNotice"></div>
+</div>
+<div class="card"><h3>Gaji karyawan</h3><div id="paySalaryList" style="overflow:auto"></div>
+<h3>Kebutuhan usaha</h3><div id="payNeedList" style="overflow:auto"></div></div>
+<div class="card owner-only" id="payFormCard"><h3 id="payFormTitle">Tambah pembagian</h3>
+<div class="grid">
+<div><label for="payKind">Untuk</label><select id="payKind"></select></div>
+<div id="payNameWrap"><label for="payName">Nama karyawan / bagian</label><input id="payName" placeholder="Contoh: Siti (tukang cuci)" autocomplete="off"></div>
+<div><label for="payMethod">Cara menghitung</label><select id="payMethod"><option value="persen">Persen dari pemasukan</option><option value="kg">Rupiah per kg cucian</option><option value="tetap">Tetap per bulan</option></select></div>
+<div><label for="payValue" id="payValueLabel">Persen (%)</label><input id="payValue" type="number" min="0" step="any"><small class="muted" id="payValueHint"></small></div>
+</div>
+<p class="notice" id="payPreview"></p>
+<button id="savePay" type="button">Tambah</button><button id="cancelPay" class="secondary hidden" type="button">Batal edit</button>
+<p class="muted">Perubahan berlaku mulai bulan yang sedang dipilih di atas, bulan sebelumnya tidak ikut berubah.</p>
+</div>
+</section>
 <section id="tarif" class="view hidden owner-only"><h2>Pengaturan tarif</h2><div class="card"><p class="muted">Semua layanan bisa diubah atau dihapus, dan langsung dipakai pada menu Transaksi baru. Tarif transaksi lama tetap tersimpan.</p><div class="grid"><div><label>Nama layanan</label><input id="rateName" placeholder="Contoh: Jaket kulit"></div><div><label>Satuan</label><select id="rateUnit"><option value="kg">per kg</option><option value="pcs">per pcs</option><option value="m2">per m²</option></select></div><div><label>Tarif per satuan (Rp)</label><input id="ratePrice" type="number" min="0" step="500" placeholder="4000"></div></div><button id="saveRate">Tambah layanan</button><button id="cancelRateEdit" class="secondary hidden" type="button">Batal edit</button><p id="rateFormHint" class="muted">Isi untuk menambah layanan baru. Untuk mengubah atau menghapus layanan, gunakan tombol pada daftar.</p><div id="ratesTable"></div></div></section>
 <section id="akun" class="view hidden"><h2>Akun</h2><div class="card"><p id="profileInfo"></p><div id="roleInfo" class="notice"></div><p class="muted">Hak akses akun ditentukan dari profil Supabase. Pengaturan berikut mengatur menu operasional yang ditampilkan kepada Staff.</p></div>
 <div id="printerCard" class="card"><h3>Printer</h3><p class="muted">Berlaku untuk perangkat ini saja, jadi HP dan laptop bisa berbeda.</p>
@@ -377,7 +416,7 @@ button.receipt-open-btn{position:relative!important;z-index:30!important;pointer
 <p id="printerApps" class="muted"></p>
 <label id="printerInvertRow" class="hidden"><input id="printerInvert" type="checkbox" style="width:auto;margin-right:8px">Balik hitam-putih (centang hanya bila label tercetak hitam semua)</label>
 <button id="printerTest" type="button">Tes struk</button> <button id="printerTestLabel" type="button">Tes label</button> <button id="printerChange" class="secondary hidden" type="button">Ganti printer Bluetooth</button></div>
-<div id="staffMenuSettings" class="card owner-only"><h3>Pengaturan Tampilan Staff</h3><p class="muted">Centang menu yang boleh dipakai akun Staff. Rekap & Pengeluaran memperlihatkan omzet dan laba; di sana Staff bisa melihat dan mencatat, sedangkan mengedit dan menghapus catatan tetap khusus Owner.</p>
+<div id="staffMenuSettings" class="card owner-only"><h3>Pengaturan Tampilan Staff</h3><p class="muted">Centang menu yang boleh dipakai akun Staff. Rekap & Pengeluaran memperlihatkan omzet dan laba; di sana Staff bisa melihat dan mencatat, sedangkan mengedit dan menghapus catatan tetap khusus Owner. Gaji & Anggaran memperlihatkan gaji semua karyawan dan sisa untuk Owner; Staff hanya bisa melihatnya.</p>
 <div class="grid">
 <label><input class="staff-menu-check" type="checkbox" data-menu="dashboard" checked style="width:auto;margin-right:8px">Dashboard</label>
 <label><input class="staff-menu-check" type="checkbox" data-menu="transaksi" checked style="width:auto;margin-right:8px">Transaksi baru</label>
@@ -385,6 +424,7 @@ button.receipt-open-btn{position:relative!important;z-index:30!important;pointer
 <label><input class="staff-menu-check" type="checkbox" data-menu="pelanggan" checked style="width:auto;margin-right:8px">Pelanggan</label>
 <label><input class="staff-menu-check" type="checkbox" data-menu="tutupkas" checked style="width:auto;margin-right:8px">Tutup kas</label>
 <label><input class="staff-menu-check" type="checkbox" data-menu="laporan" style="width:auto;margin-right:8px">Rekap & Pengeluaran</label>
+<label><input class="staff-menu-check" type="checkbox" data-menu="gaji" style="width:auto;margin-right:8px">Gaji & Anggaran (hanya melihat)</label>
 <label><input class="staff-menu-check" type="checkbox" data-menu="tarif" style="width:auto;margin-right:8px">Pengaturan tarif</label>
 </div><button id="saveStaffMenuSettings">Simpan pengaturan tampilan Staff</button><p id="staffMenuSettingsStatus" class="muted">Pengaturan akan berlaku untuk semua akun Staff setelah disimpan.</p></div>
 <div id="staffMenuNotice" class="card hidden"><h3>Tampilan Staff</h3><p class="muted">Menu yang tersedia ditentukan oleh Owner.</p></div>
@@ -411,22 +451,26 @@ let currentUser=null, profile=null, rates=[], transactions=[], reportRows=[], ex
 let selectedHistoryTransactionIds=new Set(), visibleHistoryTransactionIds=[];
 let selectedCustomerProfileIds=new Set(), visibleCustomerProfileIds=[];
 let cashRows=[],stockRows=[],assetRows=[],maintenanceRows=[],financeChart=null,closingRows=[];
-const DEFAULT_STAFF_MENUS={dashboard:true,transaksi:true,riwayat:true,pelanggan:true,tutupkas:true,laporan:false,tarif:false};
-// Dua menu ini baru dibuka untuk Staff bila Supabase juga mengizinkan (IZIN_MENU_STAFF.sql).
+const DEFAULT_STAFF_MENUS={dashboard:true,transaksi:true,riwayat:true,pelanggan:true,tutupkas:true,laporan:false,gaji:false,tarif:false};
+// Menu ini baru dibuka untuk Staff bila Supabase juga mengizinkan (lewat berkas SQL pendampingnya).
 // Tanpa izin itu Supabase mengirim data kosong tanpa galat, sehingga laba di Rekap akan tampil salah.
-const PROTECTED_STAFF_MENUS=['laporan','tarif'];
+const STAFF_MENU_PERMISSIONS={
+ laporan:{rpc:'staff_boleh_menu',args:{p_menu:'laporan'},sql:'IZIN_MENU_STAFF.sql'},
+ tarif:{rpc:'staff_boleh_menu',args:{p_menu:'tarif'},sql:'IZIN_MENU_STAFF.sql'},
+ gaji:{rpc:'staff_boleh_gaji',args:{},sql:'IZIN_GAJI.sql'}
+};
 function canUseMenu(menu){return profile?.role==='pemilik'||!!staffMenuSettings[menu]}
 async function checkProtectedMenus(){
-  const chosen=PROTECTED_STAFF_MENUS.filter(menu=>staffMenuSettings[menu]);
-  if(!chosen.length)return '';
-  if(profile?.role!=='pemilik'){
-    await Promise.all(chosen.map(async menu=>{const {data,error}=await db.rpc('staff_boleh_menu',{p_menu:menu});staffMenuSettings[menu]=!error&&data===true}));
-    return '';
-  }
-  const {error}=await db.rpc('staff_boleh_menu',{p_menu:chosen[0]});
-  if(!error)return '';
-  const names=chosen.map(menu=>document.querySelector(`.tab[data-tab="${menu}"]`).textContent).join(' dan ');
-  return error.code==='PGRST202'?names+' belum muncul di akun Staff. Jalankan IZIN_MENU_STAFF.sql satu kali di SQL Editor Supabase.':'Izin '+names+' untuk Staff belum bisa diperiksa: '+error.message;
+  const results=await Promise.all(Object.keys(STAFF_MENU_PERMISSIONS).filter(menu=>staffMenuSettings[menu]).map(async menu=>{
+    const {rpc,args,sql}=STAFF_MENU_PERMISSIONS[menu],{data,error}=await db.rpc(rpc,args);
+    return {menu,sql,error,allowed:!error&&data===true};
+  }));
+  if(profile?.role!=='pemilik'){results.forEach(x=>staffMenuSettings[x.menu]=x.allowed);return ''}
+  const failed=results.filter(x=>x.error);
+  return [...new Set(failed.map(x=>x.sql))].map(sql=>{
+    const group=failed.filter(x=>x.sql===sql),names=group.map(x=>document.querySelector(`.tab[data-tab="${x.menu}"]`).textContent).join(' dan '),error=group[0].error;
+    return error.code==='PGRST202'?names+' belum muncul di akun Staff. Jalankan '+sql+' yang terbaru satu kali di SQL Editor Supabase.':'Izin '+names+' untuk Staff belum bisa diperiksa: '+error.message;
+  }).join(' ');
 }
 let staffMenuSettings={...DEFAULT_STAFF_MENUS};
 const $=id=>document.getElementById(id);
@@ -454,7 +498,7 @@ async function fetchAllRows(table,orders=[]){
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function tab(name){document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));$(name).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab(b.dataset.tab);if(b.dataset.tab==='pelanggan')renderCustomers();if(b.dataset.tab==='tutupkas')refreshClosingPreview()});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab(b.dataset.tab);if(b.dataset.tab==='pelanggan')renderCustomers();if(b.dataset.tab==='tutupkas')refreshClosingPreview();if(b.dataset.tab==='gaji')openPayroll()});
 const REMEMBER_EMAIL_KEY='anNurLaundryRememberEmail';
 const ROLE_EMAIL_KEYS={pemilik:'anNurLaundryRememberEmailOwner',kasir:'anNurLaundryRememberEmailKasir'};
 function setupQuickLogin(){
@@ -857,6 +901,125 @@ bindRecordForm('expense',async()=>{
  }
  return {row};
 });
+// --- Gaji & Anggaran: pemasukan satu bulan dibagi untuk gaji karyawan dan kebutuhan usaha ---
+// Pengaturannya disimpan per bulan di app_settings: {"2026-12":[{id,kind,name,names,method,value}]}.
+// Bulan tanpa pengaturan sendiri memakai pengaturan bulan terakhir sebelumnya, jadi kenaikan gaji tidak mengubah bulan lama.
+const PAYROLL_KEY='gaji_anggaran',SALARY_CATEGORY='Gaji / upah';
+const expenseGroup=label=>[...document.querySelectorAll(`#expenseCategory optgroup[label="${label}"] option`)].map(o=>o.value);
+// Kebutuhan usaha: [nama, kategori pengeluaran yang dihitung sebagai pemakaiannya]
+const PAYROLL_NEEDS={bahan:['Sabun, pewangi, plastik, dan bahan lain',[...expenseGroup('Bahan laundry'),'Pembelian stok bahan']],listrik:['Listrik',['Listrik']],air:['Air',['Air']],internet:['Internet / telepon',['Internet / telepon']],
+ antar:['Transportasi / antar-jemput',['Transportasi / antar-jemput']],sewa:['Sewa tempat',['Sewa tempat']],kebersihan:['Kebersihan',['Kebersihan']],promosi:['Administrasi / promosi',['Administrasi / promosi']],
+ mesin:['Servis dan suku cadang mesin',[...expenseGroup('Perawatan'),'Servis/perawatan aset']],lain:['Lain-lain',['Lain-lain']],tabungan:['Tabungan / cadangan usaha',[]]};
+const PAYROLL_METHODS={
+ persen:{label:'Persen (%)',hint:'Contoh: 10 berarti 10% dari pemasukan',count:(value,m)=>m.income*value/100,text:value=>value.toLocaleString('id-ID')+'% dari pemasukan'},
+ kg:{label:'Rupiah per kg',hint:'Contoh: 500 berarti Rp 500 untuk setiap kg cucian. Tulis tanpa titik',count:(value,m)=>m.kg*value,text:value=>rupiah(value)+' per kg'},
+ tetap:{label:'Rupiah per bulan',hint:'Contoh: 1200000. Tulis tanpa titik',count:value=>value,text:()=>'Tetap per bulan'}
+};
+let payrollVersions={},payrollEditing=null;
+const payrollMonth=()=>$('payYear').value+'-'+$('payMonth').value;
+const payrollMonthLabel=month=>monthNames[Number(month.slice(5))-1]+' '+month.slice(0,4);
+const payrollLabel=item=>item.kind==='gaji'?item.name:PAYROLL_NEEDS[item.kind]?.[0]||item.kind;
+function payrollItems(month,versions=payrollVersions){const keys=Object.keys(versions).sort();return versions[keys.filter(key=>key<=month).pop()??keys[0]]||[]}
+function payrollSummary(month){
+ const rows=transactions.filter(t=>t.status!=='batal'&&isoLocal(t.created_at).slice(0,7)===month),total=(list,key)=>list.reduce((n,x)=>n+Number(x[key]||0),0);
+ const m={income:total(rows,'paid'),kg:total(rows,'weight_kg')},label=payrollMonthLabel(month),used=new Set();
+ const spent=expenses.filter(e=>(e.expense_type||'operasional')==='operasional'&&String(e.expense_date||e.created_at).slice(0,7)===month);
+ const items=payrollItems(month).map(item=>{
+  const amount=Math.round(PAYROLL_METHODS[item.method].count(Number(item.value),m)),names=item.names||[item.name];
+  const matching=item.kind==='gaji'?expenses.filter(e=>e.category===SALARY_CATEGORY&&names.some(name=>e.description===`Gaji ${label}: ${name}`)):spent.filter(e=>PAYROLL_NEEDS[item.kind]?.[1].includes(e.category));
+  matching.forEach(e=>used.add(e));const paid=total(matching,'amount');
+  return {...item,amount,paid,rest:amount-paid};
+ });
+ // Gaji untuk bulan lain yang kebetulan bertanggal bulan ini sudah dihitung pada bulannya sendiri.
+ const others=total(spent.filter(e=>!used.has(e)&&!(e.category===SALARY_CATEGORY&&/^Gaji \S+ \d{4}: /.test(e.description||'')&&!e.description.startsWith(`Gaji ${label}: `))),'amount');
+ const salaries=items.filter(x=>x.kind==='gaji'),needs=items.filter(x=>x.kind!=='gaji'),cost=x=>Math.max(x.amount,x.paid);
+ const salary=salaries.reduce((n,x)=>n+cost(x),0),need=needs.reduce((n,x)=>n+cost(x),0)+others;
+ return {...m,label,salaries,needs,others,salary,need,rest:m.income-salary-need,unpaid:salaries.reduce((n,x)=>n+Math.max(0,x.rest),0)};
+}
+function renderPayroll(){
+ const owner=profile?.role==='pemilik',month=payrollMonth(),now=isoLocal(new Date()).slice(0,7),s=payrollSummary(month),actions=x=>`<button type="button" class="secondary" onclick="editPay('${esc(x.id)}')">Edit</button><button type="button" class="danger" onclick="deletePay('${esc(x.id)}')">Hapus</button>`;
+ $('payReadOnly').classList.toggle('hidden',owner);$('payIncome').textContent=rupiah(s.income);$('payIncomeNote').textContent=s.kg.toLocaleString('id-ID',{maximumFractionDigits:2})+' kg cucian, '+s.label;
+ $('paySalary').textContent=rupiah(s.salary);$('paySalaryNote').textContent=s.salaries.length?(s.unpaid?'Belum dibayar '+rupiah(s.unpaid):'Semua sudah dibayar'):'Belum ada karyawan';
+ $('payNeeds').textContent=rupiah(s.need);$('payRest').textContent=rupiah(s.rest);
+ $('payNotice').textContent=s.rest<0?'Pembagian melebihi pemasukan sebesar '+rupiah(-s.rest)+'. Kurangi salah satu bagian atau tunggu pemasukan bertambah.':month>now?'Bulan ini belum berjalan.':month===now?'Bulan masih berjalan, jadi angkanya terus bertambah sampai akhir bulan.'+(owner?' Bayar gaji setelah bulan selesai supaya hitungannya pas.':''):'Pemasukan '+s.label+' sudah final.';
+ $('paySalaryList').innerHTML=s.salaries.length?`<table class="pay-table"><thead><tr><th>Nama</th><th>Cara hitung</th><th>Gaji</th><th>Sudah dibayar</th><th>Sisa</th><th class="record-actions">Aksi</th></tr></thead><tbody>${s.salaries.map(x=>`<tr><td><strong>${esc(x.name)}</strong></td><td data-label="Cara hitung">${PAYROLL_METHODS[x.method].text(Number(x.value))}</td><td data-label="Gaji">${rupiah(x.amount)}</td><td data-label="Sudah dibayar">${rupiah(x.paid)}</td><td data-label="Sisa"><strong>${x.rest>0?rupiah(x.rest):x.paid?(x.rest<0?'Lebih '+rupiah(-x.rest):'Lunas'):'-'}</strong></td><td class="record-actions">${x.rest>0&&month<=now?`<button type="button" onclick="recordPay('${esc(x.id)}')">Catat pembayaran</button>`:''}${actions(x)}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Belum ada karyawan.'+(owner?' Tambahkan lewat formulir di bawah.':'')+'</p>';
+ const other=s.others?`<tr><td>Pengeluaran lain yang belum diberi jatah</td><td data-label="Cara hitung">-</td><td data-label="Jatah">-</td><td data-label="Sudah dipakai">${rupiah(s.others)}</td><td data-label="Sisa jatah">-</td><td class="record-actions"></td></tr>`:'';
+ $('payNeedList').innerHTML=s.needs.length||other?`<table class="pay-table"><thead><tr><th>Kebutuhan</th><th>Cara hitung</th><th>Jatah</th><th>Sudah dipakai</th><th>Sisa jatah</th><th class="record-actions">Aksi</th></tr></thead><tbody>${s.needs.map(x=>`<tr><td><strong>${esc(payrollLabel(x))}</strong></td><td data-label="Cara hitung">${PAYROLL_METHODS[x.method].text(Number(x.value))}</td><td data-label="Jatah">${rupiah(x.amount)}</td><td data-label="Sudah dipakai">${rupiah(x.paid)}</td><td data-label="Sisa jatah"><strong>${x.rest<0?'Lewat '+rupiah(-x.rest):rupiah(x.rest)}</strong></td><td class="record-actions">${actions(x)}</td></tr>`).join('')}${other}</tbody></table>`:'<p class="muted">Belum ada kebutuhan.'+(owner?' Tambahkan sabun, listrik, dan lainnya lewat formulir di bawah.':'')+'</p>';
+ syncPayForm();
+}
+function syncPayForm(){
+ const method=PAYROLL_METHODS[$('payMethod').value],value=Number($('payValue').value);
+ $('payNameWrap').classList.toggle('hidden',$('payKind').value!=='gaji');$('payValueLabel').textContent=method.label;$('payValueHint').textContent=method.hint;
+ $('payPreview').textContent=value>0?'Hasil untuk '+payrollMonthLabel(payrollMonth())+': '+rupiah(method.count(value,payrollSummary(payrollMonth()))):'Isi angkanya untuk melihat hasil hitungannya.';
+}
+function resetPayForm(){payrollEditing=null;$('payKind').disabled=false;$('payName').value='';$('payValue').value='';$('payFormTitle').textContent='Tambah pembagian';$('savePay').textContent='Tambah';$('cancelPay').classList.add('hidden');syncPayForm()}
+async function readPayroll(){
+ const {data,error}=await db.from('app_settings').select('setting_value').eq('setting_key',PAYROLL_KEY).maybeSingle();
+ if(error)throw error;
+ return structuredClone(data?.setting_value||{});
+}
+async function openPayroll(){
+ if(!canUseMenu('gaji'))return;
+ try{payrollVersions=await readPayroll();renderPayroll()}catch(e){message('Gagal memuat pengaturan gaji: '+e.message)}
+ // Transaksi dari HP lain ikut dihitung.
+ await refresh();await loadExpenses();renderPayroll();
+}
+// Selalu mengubah data terbaru dari Supabase supaya perubahan dari perangkat lain tidak tertimpa.
+async function changePayroll(month,change){
+ if(profile?.role!=='pemilik')throw Error('Hanya Owner yang dapat mengatur gaji.');
+ const versions=await readPayroll();versions[month]=change(structuredClone(payrollItems(month,versions)));
+ const {error}=await db.from('app_settings').upsert({setting_key:PAYROLL_KEY,setting_value:versions,updated_by:currentUser.id,updated_at:new Date().toISOString()},{onConflict:'setting_key'});
+ if(error)throw error.code==='42501'?Error('izin belum aktif di Supabase. Jalankan IZIN_GAJI.sql di SQL Editor Supabase, lalu coba lagi.'):error;
+ payrollVersions=versions;
+}
+$('savePay').onclick=async()=>{const button=$('savePay');if(button.disabled)return;button.disabled=true;try{
+ const kind=$('payKind').value,method=$('payMethod').value,value=Number($('payValue').value),name=$('payName').value.trim().replace(/\s+/g,' '),editing=payrollEditing;
+ if(kind==='gaji'&&!name)throw Error('Isi nama karyawan atau bagiannya.');
+ if($('payValue').value===''||!Number.isFinite(value)||value<=0)throw Error('Isi angka lebih dari 0.');
+ if(method==='persen'&&value>100)throw Error('Persen tidak boleh lebih dari 100.');
+ await changePayroll(payrollMonth(),items=>{
+  const old=editing&&items.find(x=>x.id===editing);if(editing&&!old)throw Error('Data ini sudah dihapus dari perangkat lain.');
+  const same=items.find(x=>x!==old&&x.kind===kind&&(kind!=='gaji'||(x.names||[x.name]).some(n=>n.toLowerCase()===name.toLowerCase())));
+  if(same)throw Error('"'+payrollLabel(same)+'" sudah ada. Gunakan tombol Edit pada daftar.');
+  // Nama lama tetap diingat supaya gaji yang sudah dibayar dengan nama itu tetap terhitung.
+  const item={id:old?.id||String(Date.now()),kind,method,value,...(kind==='gaji'?{name,names:[...new Set([...(old?.names||[]),name])]}:{})};
+  return old?items.map(x=>x===old?item:x):[...items,item];
+ });
+ resetPayForm();renderPayroll();message(editing?'Perubahan tersimpan.':'Pembagian berhasil ditambahkan.',true);
+}catch(e){message('Gagal menyimpan: '+e.message,false,15000)}finally{button.disabled=false}};
+window.editPay=id=>{
+ const item=payrollItems(payrollMonth()).find(x=>x.id===id);if(!item)return message('Data tidak ditemukan.');
+ payrollEditing=id;$('payKind').value=item.kind;$('payKind').disabled=true;$('payName').value=item.name||'';$('payMethod').value=item.method;$('payValue').value=item.value;
+ $('payFormTitle').textContent='Edit: '+payrollLabel(item);$('savePay').textContent='Simpan perubahan';$('cancelPay').classList.remove('hidden');syncPayForm();$('payFormCard').scrollIntoView({behavior:'smooth',block:'center'});
+};
+window.deletePay=async id=>{
+ const month=payrollMonth(),item=payrollItems(month).find(x=>x.id===id);if(!item)return message('Data tidak ditemukan.');
+ if(!confirm('Hapus '+payrollLabel(item)+' dari pembagian mulai '+payrollMonthLabel(month)+'? Pembayaran yang sudah dicatat tetap ada di pengeluaran.'))return;
+ try{await changePayroll(month,items=>items.filter(x=>x.id!==id));resetPayForm();renderPayroll();message(payrollLabel(item)+' dihapus dari pembagian.',true)}catch(e){message('Gagal menghapus: '+e.message,false,15000)}
+};
+let recordingPay=false;
+window.recordPay=async id=>{
+ if(profile?.role!=='pemilik'||recordingPay)return;recordingPay=true;
+ try{
+  const month=payrollMonth();await loadExpenses();renderPayroll();
+  const s=payrollSummary(month),item=s.salaries.find(x=>x.id===id);if(!item||item.rest<=0)return message('Gaji ini sudah dibayar atau datanya berubah. Periksa daftarnya lagi.');
+  const answer=prompt('Gaji '+item.name+', '+s.label+'. Tulis jumlah yang dibayarkan (Rp). Boleh sebagian, misalnya untuk kasbon.',String(item.rest));if(answer===null)return;
+  const amount=Number(answer.replace(/,\d{1,2}$/,'').replace(/\D/g,''));if(!amount)return message('Jumlah pembayaran tidak benar.');
+  if(amount>item.rest&&!confirm('Jumlah '+rupiah(amount)+' melebihi sisa gaji '+rupiah(item.rest)+'. Tetap catat?'))return;
+  // Pembayaran untuk bulan yang sudah lewat dicatat di akhir bulan itu supaya labanya masuk ke bulan yang benar.
+  const last=isoLocal(new Date(Number(month.slice(0,4)),Number(month.slice(5)),0)),today=todayIso();
+  await insertChecked('expenses',{expense_date:last<today?last:today,expense_type:'operasional',category:SALARY_CATEGORY,description:`Gaji ${s.label}: ${item.name}`,amount,created_by:currentUser.id});
+  await loadExpenses();renderPayroll();message('Gaji '+item.name+' '+rupiah(amount)+' tercatat dan masuk ke pengeluaran.',true);
+ }catch(e){message('Gagal mencatat gaji: '+e.message,false,15000)}finally{recordingPay=false}
+};
+(()=>{
+ const now=new Date(),year=now.getFullYear();
+ $('payMonth').innerHTML=monthNames.map((name,i)=>`<option value="${String(i+1).padStart(2,'0')}">${name}</option>`).join('');$('payMonth').value=String(now.getMonth()+1).padStart(2,'0');
+ $('payYear').innerHTML=[year,year-1,year-2].map(y=>`<option>${y}</option>`).join('');
+ $('payKind').innerHTML='<option value="gaji">Gaji karyawan</option><optgroup label="Kebutuhan usaha">'+Object.entries(PAYROLL_NEEDS).map(([key,[name]])=>`<option value="${key}">${name}</option>`).join('')+'</optgroup>';
+ $('payMonth').onchange=$('payYear').onchange=()=>{resetPayForm();renderPayroll()};
+ $('payKind').onchange=$('payMethod').onchange=$('payValue').oninput=syncPayForm;$('cancelPay').onclick=resetPayForm;
+})();
 function renderFinanceChart(){
  const canvas=$('financeChart');if(!canvas||!window.Chart)return;
  let {mode,from,to}=getReportRange(),labels=[],rev=[],cost=[];
