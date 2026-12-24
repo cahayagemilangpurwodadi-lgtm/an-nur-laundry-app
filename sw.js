@@ -1,4 +1,4 @@
-const CACHE_NAME = "an-nur-laundry-shell-v7-google-drive-archive-active";
+const CACHE_NAME = "an-nur-laundry-shell-v22-menu-staff";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -34,8 +34,11 @@ self.addEventListener("fetch", event => {
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).then(response => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
+        // Halaman galat (404/500) tidak boleh menggantikan salinan aplikasi yang baik.
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
+        }
         return response;
       }).catch(() => caches.match("./index.html"))
     );
