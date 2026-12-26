@@ -1,29 +1,29 @@
 {
   "id": "./",
-  "name": "AN-NUR LAUNDRY POS",
+  "name": "AN-NUR LAUNDRY",
   "short_name": "AN-NUR LAUNDRY",
   "description": "Aplikasi kasir dan manajemen AN-NUR LAUNDRY",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f4f7f5",
-  "theme_color": "#123d30",
+  "background_color": "#f8f4ea",
+  "theme_color": "#0f3b2e",
   "icons": [
     {
-      "src": "./icons/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icons/icon-512-maskable.png",
+      "src": "./icon-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

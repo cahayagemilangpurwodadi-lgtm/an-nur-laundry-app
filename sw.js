@@ -1,17 +1,29 @@
-const CACHE_NAME = "an-nur-laundry-shell-v37.1-undangan";
+const CACHE_NAME = "an-nur-laundry-shell-v38.2";
+// Nama dan ikon pilihan Owner untuk web yang dipasang di layar utama. Diisi oleh index.html, tidak ikut terhapus saat versi berganti.
+const IDENTITY_CACHE = "annur-identitas";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-512-maskable.png"
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-512-maskable.png"
+];
+// Pustaka, huruf, dan gambar. Kalau salah satunya belum ikut diunggah, aplikasinya tetap terpasang dan berkas itu diambil saat dibutuhkan.
+const EXTRAS = [
+  "./lib-supabase.js",
+  "./lib-chart.js",
+  "./lib-jspdf.js",
+  "./lib-jsbarcode.js",
+  "./lib-autotable.js",
+  "./huruf-jakarta.woff2",
+  ...["ruang", "masuk", "timbang", "stok", "beres", "mesin", "timbang2", "pelanggan", "uang", "laporan", "tarif", "staf", "toko"].map(name => `./gambar-${name}.webp`)
 ];
 
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_SHELL))
+      .then(cache => cache.addAll(APP_SHELL).then(() => Promise.all(EXTRAS.map(file => cache.add(file).catch(() => {})))))
       .then(() => self.skipWaiting())
   );
 });
@@ -19,7 +31,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME && key !== IDENTITY_CACHE).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -46,7 +58,7 @@ self.addEventListener("fetch", event => {
   }
 
   event.respondWith(
-    caches.match(request).then(cached => cached || fetch(request).then(response => {
+    caches.match(request, { cacheName: IDENTITY_CACHE }).then(own => own || caches.match(request)).then(cached => cached || fetch(request).then(response => {
       if (response.ok) {
         const copy = response.clone();
         caches.open(CACHE_NAME).then(cache => cache.put(request, copy));

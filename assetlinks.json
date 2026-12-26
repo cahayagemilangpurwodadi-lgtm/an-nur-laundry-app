@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "id.annur.laundry",
+      "sha256_cert_fingerprints": [
+        "F7:B1:B6:8E:0B:F8:44:BC:DA:6F:3E:2E:63:89:B9:B5:D8:0C:F2:DA:30:56:B7:08:BF:22:59:6C:C6:FD:E4:A3"
+      ]
+    }
+  }
+]
