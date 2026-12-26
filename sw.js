@@ -1,4 +1,4 @@
-const CACHE_NAME = "an-nur-laundry-shell-v38.2";
+const CACHE_NAME = "an-nur-laundry-shell-v38.3";
 // Nama dan ikon pilihan Owner untuk web yang dipasang di layar utama. Diisi oleh index.html, tidak ikut terhapus saat versi berganti.
 const IDENTITY_CACHE = "annur-identitas";
 const APP_SHELL = [
@@ -17,7 +17,7 @@ const EXTRAS = [
   "./lib-jsbarcode.js",
   "./lib-autotable.js",
   "./huruf-jakarta.woff2",
-  ...["ruang", "masuk", "timbang", "stok", "beres", "mesin", "timbang2", "pelanggan", "uang", "laporan", "tarif", "staf", "toko"].map(name => `./gambar-${name}.webp`)
+  ...["ruang", "masuk", "timbang", "stok", "beres", "mesin", "timbang2", "pelanggan", "uang", "laporan", "tarif", "staf", "toko", "brankas"].map(name => `./gambar-${name}.webp`)
 ];
 
 self.addEventListener("install", event => {
